@@ -15,7 +15,7 @@ export default function ForClinicsPage() {
           <h1>For clinics</h1>
           <p>
             Patients are looking for you. Family Doctor Alerts puts your
-            clinic in front of people nearby who need a family doctor — and
+            clinic in front of people nearby who need a family doctor, and
             you stay in control of who you take on.
           </p>
           <h2>You decide who to roster</h2>
@@ -75,7 +75,7 @@ export default function ForClinicsPage() {
           </p>
           <p>
             <Link className="btn btn-teal" href="/portal">
-              Claim your clinic — clinic login
+              Claim your clinic&apos;s — Clinic Login
             </Link>
           </p>
           <p className="fine-print">

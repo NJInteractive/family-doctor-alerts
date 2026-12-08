@@ -14,7 +14,7 @@ export default function HowItWorksPage() {
         <h1>How it works</h1>
         <p>
           Over 2 million people in Ontario don&apos;t have a family doctor.
-          Finding one usually means phoning clinic after clinic — or waiting
+          Finding one usually means phoning clinic after clinic, or waiting
           months on Health Care Connect. Family Doctor Alerts does the
           watching for you.
         </p>
@@ -34,7 +34,7 @@ export default function HowItWorksPage() {
           <li>
             <strong>The clinic decides.</strong> Clinics review every request
             themselves, against their own scope and capacity, and invite,
-            waitlist, or decline. Joining a list does not guarantee a doctor —
+            waitlist, or decline. Joining a list does not guarantee a doctor,
             and we never auto-accept anyone onto a doctor&apos;s list.
           </li>
         </ol>

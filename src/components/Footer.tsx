@@ -12,12 +12,12 @@ export default function Footer() {
         </nav>
         <p>
           Family Doctor Alerts helps patients in Ontario find a family doctor
-          who is accepting new patients — and alerts them when a clinic in
+          who is accepting new patients, and alerts them when a clinic in
           their area starts accepting.
         </p>
         <p>
           We hold no OHIP numbers and no health information. Clinics review
-          every request themselves and decide who to invite — joining a list
+          every request themselves and decide who to invite. Joining a list
           never guarantees a doctor. Listings marked “sample” are sample data
           for demonstration, not real clinics.
         </p>
