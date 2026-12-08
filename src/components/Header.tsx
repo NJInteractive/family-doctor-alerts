@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import ThemeToggle from './ThemeToggle';
+import NavLink from './NavLink';
 
 export default function Header() {
   return (
@@ -15,20 +16,20 @@ export default function Header() {
           </span>
         </Link>
         <nav className="site-nav" aria-label="Main navigation">
-          <Link href="/">Find a doctor</Link>
-          <Link href="/how-it-works">How it works</Link>
-          <Link href="/for-clinics">For clinics</Link>
-          <Link href="/portal" className="keep">
+          <NavLink href="/">Find a doctor</NavLink>
+          <NavLink href="/how-it-works">How it works</NavLink>
+          <NavLink href="/for-clinics">For clinics</NavLink>
+          <NavLink href="/portal" className="keep">
             Clinic login
-          </Link>
+          </NavLink>
           <ThemeToggle />
         </nav>
       </div>
       <nav className="mobile-nav" aria-label="Mobile navigation">
-        <Link href="/">Find a doctor</Link>
-        <Link href="/how-it-works">How it works</Link>
-        <Link href="/for-clinics">For clinics</Link>
-        <Link href="/portal">Clinic login</Link>
+        <NavLink href="/">Find a doctor</NavLink>
+        <NavLink href="/how-it-works">How it works</NavLink>
+        <NavLink href="/for-clinics">For clinics</NavLink>
+        <NavLink href="/portal">Clinic login</NavLink>
       </nav>
     </header>
   );
