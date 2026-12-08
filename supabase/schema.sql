@@ -1,0 +1,122 @@
+-- Family Doctor Alerts — Supabase schema
+-- Run in the Supabase Dashboard SQL editor (one project, free tier is fine).
+-- Run supabase/seed.sql afterwards to load the 8 sample clinics.
+-- Row Level Security is ON for every table. Policies below let the public
+-- anon key read listings and insert alert signups, and let the service-role
+-- key (server only) do everything else. Clinic admins authenticate with
+-- Supabase Auth; the API verifies ownership server-side (see
+-- src/app/api/portal/status/route.ts) — RLS alone is not the access check.
+
+create extension if not exists "pgcrypto";
+
+-- ---------------------------------------------------------------- clinics
+create table if not exists public.clinics (
+  id text primary key,
+  name text not null,
+  area text not null,
+  address_line text not null default '',
+  distance_km numeric not null default 0,
+  status text not null default 'unknown'
+    check (status in ('accepting', 'waitlist', 'paused', 'unknown')),
+  tier text not null default 'free'
+    check (tier in ('verified', 'free')),
+  languages text[] not null default '{}',
+  note text not null default '',
+  is_sample boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.clinics enable row level security;
+
+drop policy if exists "public read clinics" on public.clinics;
+create policy "public read clinics"
+  on public.clinics for select using (true);
+
+-- ---------------------------------------------------------- clinic_admins
+-- Links a Supabase Auth user to the clinic(s) they manage. Accounts are
+-- created by the site owner (Dashboard > Authentication > Add user), then a
+-- row is inserted here. No self-service clinic signup at launch.
+create table if not exists public.clinic_admins (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null,
+  clinic_id text not null references public.clinics (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  unique (user_id, clinic_id)
+);
+
+alter table public.clinic_admins enable row level security;
+
+drop policy if exists "admins read own links" on public.clinic_admins;
+create policy "admins read own links"
+  on public.clinic_admins for select using (auth.uid() = user_id);
+
+-- ----------------------------------------------------- alert_subscriptions
+-- One row per (email, clinic). clinic_id null = "any clinic in my area".
+-- consent_given_at is the CASL express-consent record. Unsubscribe is a
+-- random token; is_active=false means unsubscribed. We hold NO health
+-- information and NO OHIP numbers — email + clinic + consent only.
+create table if not exists public.alert_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  clinic_id text references public.clinics (id) on delete set null,
+  postal_code text,
+  consent_given_at timestamptz not null default now(),
+  unsubscribe_token text not null unique default encode(gen_random_bytes(24), 'hex'),
+  is_active boolean not null default true,
+  unsubscribed_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique (email, clinic_id)
+);
+
+alter table public.alert_subscriptions enable row level security;
+
+drop policy if exists "public insert subscriptions" on public.alert_subscriptions;
+create policy "public insert subscriptions"
+  on public.alert_subscriptions for insert with check (true);
+
+-- ------------------------------------------------------------ alert_queue
+-- One row per alert email to send. Status: pending | sent | failed | skipped.
+-- Rows are created when a clinic flips to Accepting (see
+-- src/lib/alerts.ts) and sent by scripts/process-alert-queue.ts or
+-- POST /api/alerts/process-queue — only once the mailer is configured.
+create table if not exists public.alert_queue (
+  id uuid primary key default gen_random_uuid(),
+  subscription_id uuid not null references public.alert_subscriptions (id) on delete cascade,
+  clinic_id text not null references public.clinics (id) on delete cascade,
+  status text not null default 'pending'
+    check (status in ('pending', 'sent', 'failed', 'skipped')),
+  error text,
+  sent_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+alter table public.alert_queue enable row level security;
+
+-- ----------------------------------------------------------- subscriptions
+-- Stripe Verified subscriptions, one row per Stripe subscription. The
+-- webhook (src/app/api/stripe/webhook/route.ts) is the only writer.
+create table if not exists public.subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  clinic_id text not null references public.clinics (id) on delete cascade,
+  stripe_customer_id text,
+  stripe_subscription_id text unique,
+  rate text not null default 'early' check (rate in ('early', 'later')),
+  status text not null default 'trialing',
+  trial_end timestamptz,
+  current_period_end timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.subscriptions enable row level security;
+
+drop policy if exists "admins read own subscription" on public.subscriptions;
+create policy "admins read own subscription"
+  on public.subscriptions for select using (
+    exists (
+      select 1 from public.clinic_admins
+      where clinic_admins.user_id = auth.uid()
+        and clinic_admins.clinic_id = subscriptions.clinic_id
+    )
+  );

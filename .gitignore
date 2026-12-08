@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Environment — never commit real credentials
+.env
+.env.local
+.env*.local
+
+# OS / editor
+.DS_Store
+*.log

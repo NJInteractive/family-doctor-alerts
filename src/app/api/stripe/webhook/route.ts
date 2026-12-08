@@ -1,0 +1,123 @@
+import { NextResponse } from 'next/server';
+import { getStripe } from '@/lib/stripe';
+import { getSupabaseAdmin } from '@/lib/supabase';
+
+/**
+ * POST /api/stripe/webhook
+ * Stripe webhook endpoint. Verifies the signature with STRIPE_WEBHOOK_SECRET
+ * (raw body — do not parse JSON before verifying), then records subscription
+ * state in the `subscriptions` table.
+ *
+ * Handled events:
+ *   - checkout.session.completed — links the Stripe customer + subscription
+ *     to the clinic (from session metadata), trial ends 90 days out.
+ *   - customer.subscription.created / updated / deleted — keeps the
+ *     subscription row current (status, trial end, current period end).
+ *   - invoice.payment_succeeded — records a successful payment.
+ *
+ * Until Stripe is configured this answers 503. No charges are processed
+ * anywhere else in the codebase.
+ */
+export async function POST(req: Request) {
+  const stripe = getStripe();
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!stripe || !webhookSecret) {
+    return NextResponse.json(
+      { ok: false, error: 'not_configured', message: 'Stripe is not connected yet.' },
+      { status: 503 },
+    );
+  }
+
+  const signature = req.headers.get('stripe-signature');
+  if (!signature) {
+    return NextResponse.json({ ok: false, error: 'missing_signature' }, { status: 400 });
+  }
+
+  let event;
+  try {
+    const rawBody = await req.text();
+    event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
+  } catch (err) {
+    console.error('[stripe] webhook signature verification failed:', err);
+    return NextResponse.json({ ok: false, error: 'invalid_signature' }, { status: 400 });
+  }
+
+  const admin = getSupabaseAdmin();
+  if (!admin) {
+    // Signature was valid; we just have nowhere to record it yet.
+    console.warn('[stripe] webhook received but Supabase is not configured; event not recorded:', event.type);
+    return NextResponse.json({ ok: true, recorded: false });
+  }
+
+  try {
+    switch (event.type) {
+      case 'checkout.session.completed': {
+        const session = event.data.object as {
+          id: string;
+          customer: string;
+          subscription: string | null;
+          metadata?: { clinic_id?: string; rate?: string };
+        };
+        if (session.subscription && session.metadata?.clinic_id) {
+          await admin.from('subscriptions').upsert(
+            {
+              clinic_id: session.metadata.clinic_id,
+              stripe_customer_id: session.customer,
+              stripe_subscription_id: session.subscription,
+              rate: session.metadata.rate ?? 'early',
+              status: 'trialing',
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'stripe_subscription_id' },
+          );
+        }
+        break;
+      }
+      case 'customer.subscription.created':
+      case 'customer.subscription.updated':
+      case 'customer.subscription.deleted': {
+        const sub = event.data.object as {
+          id: string;
+          customer: string;
+          status: string;
+          trial_end: number | null;
+          current_period_end: number;
+          metadata?: { clinic_id?: string; rate?: string };
+        };
+        if (sub.metadata?.clinic_id) {
+          await admin.from('subscriptions').upsert(
+            {
+              clinic_id: sub.metadata.clinic_id,
+              stripe_customer_id: sub.customer,
+              stripe_subscription_id: sub.id,
+              rate: sub.metadata.rate ?? 'early',
+              status: sub.status,
+              trial_end: sub.trial_end ? new Date(sub.trial_end * 1000).toISOString() : null,
+              current_period_end: new Date(sub.current_period_end * 1000).toISOString(),
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'stripe_subscription_id' },
+          );
+        }
+        break;
+      }
+      case 'invoice.payment_succeeded': {
+        const invoice = event.data.object as { subscription: string | null };
+        if (invoice.subscription) {
+          await admin
+            .from('subscriptions')
+            .update({ updated_at: new Date().toISOString() })
+            .eq('stripe_subscription_id', invoice.subscription);
+        }
+        break;
+      }
+      default:
+        break;
+    }
+  } catch (err) {
+    console.error('[stripe] webhook handling failed:', err);
+    return NextResponse.json({ ok: false, error: 'handler_error' }, { status: 500 });
+  }
+
+  return NextResponse.json({ ok: true, received: true });
+}

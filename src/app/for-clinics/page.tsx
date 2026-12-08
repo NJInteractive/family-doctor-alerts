@@ -1,0 +1,90 @@
+import Link from 'next/link';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'For clinics — Family Doctor Alerts',
+  description:
+    'List your clinic as a Verified Accepting Clinic: one flat monthly fee, full control of your Accepting / Waitlist / Paused status, 3 months free to start.',
+};
+
+export default function ForClinicsPage() {
+  return (
+    <section className="section">
+      <div className="container">
+        <div className="prose">
+          <h1>For clinics</h1>
+          <p>
+            Patients are looking for you. Family Doctor Alerts puts your
+            clinic in front of people nearby who need a family doctor — and
+            you stay in control of who you take on.
+          </p>
+          <h2>You decide who to roster</h2>
+          <p>
+            We send requests to your clinic; your team reviews each one
+            against your own scope and capacity and invites, waitlists, or
+            declines. We never auto-accept anyone onto your list, and you can
+            pause intake any time. Your listing updates the moment you change
+            your status.
+          </p>
+        </div>
+
+        <h2>One subscription: Verified</h2>
+        <div className="plans">
+          <div className="plan">
+            <h3>Listed — Free</h3>
+            <p className="price">
+              $0<small> /month</small>
+            </p>
+            <ul>
+              <li>Your clinic appears in search results</li>
+              <li>Status shown as not confirmed until you claim it</li>
+              <li>No badge, no alert placement</li>
+            </ul>
+          </div>
+          <div className="plan featured">
+            <h3>Verified</h3>
+            <p className="price">
+              $109<small> /month</small>
+            </p>
+            <p>
+              Early-adopter rate, locked for early clinics. Later, new clinics
+              join at $159/month. Per location. Flat monthly fee — never
+              per patient.
+            </p>
+            <ul>
+              <li>
+                <strong>Verified Accepting Clinic</strong> badge on your
+                listing
+              </li>
+              <li>Listed accepting-first, included in patient alerts</li>
+              <li>Your own status control: Accepting / Waitlist / Paused</li>
+              <li>
+                <strong>3 months free</strong> Verified pilot to start
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="prose" style={{ marginTop: 28 }}>
+          <h2>How the pilot works</h2>
+          <p>
+            Start with 3 months free Verified. Keep your status current
+            (weekly is enough) and patients will find you. After the pilot,
+            billing starts at the early-adopter rate of $109/month, per
+            location. Cancel anytime — there is no per-patient fee, ever.
+          </p>
+          <p>
+            <Link className="btn btn-teal" href="/portal">
+              Claim your clinic — clinic login
+            </Link>
+          </p>
+          <p className="fine-print">
+            Clinic onboarding is manual for now: we set up your login and
+            listing with you directly. Online self-serve checkout opens once
+            the Stripe account is connected — see the launch checklist.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
