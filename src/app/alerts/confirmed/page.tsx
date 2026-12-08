@@ -19,14 +19,14 @@ export default async function AlertConfirmedPage({
           <p>
             We sent a confirmation email to your inbox
             {params.clinic ? ` for ${params.clinic}` : ''}. One
-            email when the clinic starts accepting — no newsletters, no spam.
+            email when the clinic starts accepting, no newsletters, no spam.
             You can unsubscribe in one tap from any email we send.
           </p>
         ) : (
           <p>
             Your alert signup was recorded
             {params.clinic ? ` for ${params.clinic}` : ''}. The
-            confirmation email is not sent yet — the site&apos;s email service
+            confirmation email is not sent yet. The site&apos;s email service
             is still being connected, and no email is collected or sent until
             then.
           </p>

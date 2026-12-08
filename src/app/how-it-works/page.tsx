@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'How it works — Family Doctor Alerts',
+  title: 'How it works | Family Doctor Alerts',
   description:
     'How Family Doctor Alerts works: search for accepting clinics, join a list or get an alert, and the clinic reviews every request itself.',
 };
@@ -41,7 +41,7 @@ export default function HowItWorksPage() {
 
         <h2>The clinic-decides model</h2>
         <p>
-          Some doctors don&apos;t want to accept everyone — for example,
+          Some doctors don&apos;t want to accept everyone, for example,
           patients whose needs fall outside what their practice can take on.
           So we don&apos;t filter patients out, and we don&apos;t decide who
           gets in. We send requests to the clinic; the clinic reviews each
@@ -51,7 +51,7 @@ export default function HowItWorksPage() {
 
         <h2>What we never hold</h2>
         <p>
-          We hold no OHIP numbers and no health information — only your email
+          We hold no OHIP numbers and no health information, only your email
           address, so we can send the alert you asked for. Read the{' '}
           <Link href="/privacy">privacy policy</Link>.
         </p>
@@ -66,7 +66,7 @@ export default function HowItWorksPage() {
           >
             Health Care Connect
           </a>
-          , Ontario&apos;s free service — it works alongside this site, not
+          , Ontario&apos;s free service. It works alongside this site, not
           instead of it.
         </p>
 

@@ -113,7 +113,7 @@ export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
       </p>
 
       <p className="sample-note">
-        Sample clinics and distances for design comparison only — not real
+        Sample clinics and distances for design comparison only, not real
         listings. Real clinic data replaces these rows in the database before
         launch.
       </p>

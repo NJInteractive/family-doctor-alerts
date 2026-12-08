@@ -162,7 +162,7 @@ export const SAMPLE_CLINICS: Clinic[] = [
     status: 'waitlist',
     tier: 'verified',
     languages: ['English', 'Greek'],
-    note: 'Waitlist open — average wait about 4–6 weeks.',
+    note: 'Waitlist open, average wait about 4–6 weeks.',
     isSample: true,
   },
   {
@@ -174,7 +174,7 @@ export const SAMPLE_CLINICS: Clinic[] = [
     status: 'unknown',
     tier: 'free',
     languages: ['English', 'Urdu', 'Arabic'],
-    note: 'Listing not yet claimed by the clinic — status not confirmed.',
+    note: 'Listing not yet claimed by the clinic, status not confirmed.',
     isSample: true,
   },
   {
@@ -198,7 +198,7 @@ export const SAMPLE_CLINICS: Clinic[] = [
     status: 'accepting',
     tier: 'verified',
     languages: ['English', 'Punjabi', 'Hindi'],
-    note: 'Team-based practice — nurse practitioners and dietitian on site.',
+    note: 'Team-based practice with nurse practitioners and dietitian on site.',
     isSample: true,
   },
 ];

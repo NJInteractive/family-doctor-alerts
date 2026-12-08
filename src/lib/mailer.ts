@@ -62,23 +62,23 @@ export async function sendAlertEmail(input: AlertEmailInput): Promise<SendResult
   if (!t) {
     return { sent: false, reason: 'mailer_not_configured' };
   }
-  const subject = `${input.clinicName} is accepting new patients — Family Doctor Alerts`;
+  const subject = `${input.clinicName} is accepting new patients | Family Doctor Alerts`;
   const text = [
-    `Good news — ${input.clinicName} (${input.clinicArea}) is accepting new patients.`,
+    `Good news, ${input.clinicName} (${input.clinicArea}) is accepting new patients.`,
     '',
     'This is the one alert you asked for. The clinic reviews every request itself',
-    'and decides who to invite — joining this list does not guarantee a doctor,',
+    'and decides who to invite, joining this list does not guarantee a doctor,',
     'and we never share your email with the clinic unless you choose to apply.',
     '',
     `To stop these alerts, unsubscribe in one tap: ${input.unsubscribeUrl}`,
     '',
-    '— Family Doctor Alerts',
+    'Family Doctor Alerts',
     'This is an automated alert. Please do not reply to this email.',
   ].join('\n');
-  const html = `<p>Good news — <strong>${escapeHtml(input.clinicName)}</strong> (${escapeHtml(input.clinicArea)}) is accepting new patients.</p>
-<p>This is the one alert you asked for. The clinic reviews every request itself and decides who to invite — joining this list does not guarantee a doctor, and we never share your email with the clinic unless you choose to apply.</p>
+  const html = `<p>Good news, <strong>${escapeHtml(input.clinicName)}</strong> (${escapeHtml(input.clinicArea)}) is accepting new patients.</p>
+<p>This is the one alert you asked for. The clinic reviews every request itself and decides who to invite, joining this list does not guarantee a doctor, and we never share your email with the clinic unless you choose to apply.</p>
 <p><a href="${escapeHtml(input.unsubscribeUrl)}">Unsubscribe from these alerts</a> (one tap, no login).</p>
-<p>— Family Doctor Alerts<br><small>This is an automated alert. Please do not reply to this email.</small></p>`;
+<p>Family Doctor Alerts<br><small>This is an automated alert. Please do not reply to this email.</small></p>`;
   try {
     await t.sendMail({
       from: process.env.MAIL_FROM,
@@ -104,7 +104,7 @@ export async function sendConfirmationEmail(input: {
   if (!t) {
     return { sent: false, reason: 'mailer_not_configured' };
   }
-  const subject = `You're on the list — Family Doctor Alerts`;
+  const subject = `You're on the list | Family Doctor Alerts`;
   const text = [
     `You're on the list for ${input.clinicName}.`,
     '',
@@ -113,7 +113,7 @@ export async function sendConfirmationEmail(input: {
     '',
     `Unsubscribe: ${input.unsubscribeUrl}`,
     '',
-    '— Family Doctor Alerts',
+    'Family Doctor Alerts',
   ].join('\n');
   try {
     await t.sendMail({

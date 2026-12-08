@@ -100,7 +100,7 @@ export default function PortalPage() {
     setBusy(false);
     if (!res.ok) {
       setMessage(data.error === 'not_configured'
-        ? 'The clinic portal is not connected yet — Supabase is still being set up.'
+        ? 'The clinic portal is not connected yet. Supabase is still being set up.'
         : data.error === 'forbidden'
           ? 'Your login is not linked to a clinic yet. Contact Family Doctor Alerts to link it.'
           : 'Could not update the status. Please try again.');
@@ -121,7 +121,7 @@ export default function PortalPage() {
         <div className="container">
           <h1>Clinic portal</h1>
           <p className="notice">
-            The clinic portal is not connected yet — the database is still
+            The clinic portal is not connected yet. The database is still
             being set up. Clinic logins open once Supabase is configured (see
             the launch checklist).
           </p>
@@ -138,7 +138,7 @@ export default function PortalPage() {
           <div className="portal-card">
             <h2>Sign in</h2>
             <p>
-              Clinic accounts are set up by Family Doctor Alerts — use the
+              Clinic accounts are set up by Family Doctor Alerts. Use the
               email and password we gave your clinic.
             </p>
             <form onSubmit={signIn}>
@@ -231,7 +231,7 @@ export default function PortalPage() {
             ) : (
               <p>
                 Your login is not linked to a clinic yet. Contact Family
-                Doctor Alerts and we will link it — clinics are onboarded
+                Doctor Alerts and we will link it. Clinics are onboarded
                 manually for now.
               </p>
             )}

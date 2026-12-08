@@ -44,13 +44,13 @@ export default function AlertSignup({
         const clinic = clinics.find((c) => c.id === clinicId);
         setMessage({
           kind: 'ok',
-          text: `You're on the list${clinic ? ` for ${clinic.name}` : ''} — in the live version, your confirmation email would be on its way.`,
+          text: `You're on the list${clinic ? ` for ${clinic.name}` : ''}, in the live version, your confirmation email would be on its way.`,
         });
         setEmail('');
       } else if (res.status === 503) {
         setMessage({
           kind: 'err',
-          text: 'Alert signup is not connected yet — the email service is still being set up. Your address was not saved. Please try again once alerts are live.',
+          text: 'Alert signup is not connected yet. The email service is still being set up. Your address was not saved. Please try again once alerts are live.',
         });
       } else {
         setMessage({
@@ -58,7 +58,7 @@ export default function AlertSignup({
           text: data.error === 'consent_required'
             ? 'Please tick the consent box so we can email you the alert.'
             : data.error === 'invalid_email'
-              ? 'That email address does not look right — please check it and try again.'
+              ? 'That email address does not look right. Please check it and try again.'
               : 'Something went wrong saving your alert. Please try again.',
         });
       }
@@ -94,7 +94,7 @@ export default function AlertSignup({
         <option value="">Any clinic near me</option>
         {clinics.map((c) => (
           <option key={c.id} value={c.id}>
-            {c.name} — {c.area}
+            {c.name}, {c.area}
           </option>
         ))}
       </select>
@@ -105,7 +105,7 @@ export default function AlertSignup({
           onChange={(e) => setConsent(e.target.checked)}
         />
         <span>
-          Yes — email me once when this clinic starts accepting new patients.
+          Yes, email me once when this clinic starts accepting new patients.
           I understand I can unsubscribe in one tap at any time, and that
           joining this list does not guarantee a doctor.
         </span>
@@ -115,7 +115,7 @@ export default function AlertSignup({
       </button>
       {message && <p className={`form-msg ${message.kind}`}>{message.text}</p>}
       <p className="fine-print">
-        Prototype demo — submitting shows the confirmation state only; no email
+        Prototype demo. Submitting shows the confirmation state only; no email
         is collected or sent until the alert service is connected.
       </p>
     </form>

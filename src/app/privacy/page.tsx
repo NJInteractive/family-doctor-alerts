@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Privacy policy — Family Doctor Alerts',
+  title: 'Privacy policy | Family Doctor Alerts',
   description:
     'Family Doctor Alerts holds no OHIP numbers and no health information. Read what we collect, why, and how to unsubscribe.',
 };
@@ -29,7 +29,7 @@ export default function PrivacyPage() {
         <h2>What we never collect</h2>
         <p>
           We hold <strong>no OHIP numbers</strong> and <strong>no health
-          information</strong> — no symptoms, conditions, medications, or
+          information</strong>, no symptoms, conditions, medications, or
           medical history. We never ask for them, and there is nowhere on this
           site to enter them. If a clinic invites you, you deal with the
           clinic directly; your medical information stays with the clinic.
@@ -46,7 +46,7 @@ export default function PrivacyPage() {
 
         <h2>Consent and unsubscribing (CASL)</h2>
         <p>
-          We only email you because you expressly asked us to — you tick a
+          We only email you because you expressly asked us to. You tick a
           consent box when you sign up. Every email we send carries a
           one-tap unsubscribe link that works without a login, and
           unsubscribing stops all further emails immediately. You can also
@@ -72,7 +72,7 @@ export default function PrivacyPage() {
         <p>
           Contact details for privacy questions will be listed here once the
           launch mailbox is set up. This policy will be reviewed by an Ontario
-          health lawyer before the site charges any clinic or launches — it is
+          health lawyer before the site charges any clinic or launches. It is
           not legal advice.
         </p>
       </div>

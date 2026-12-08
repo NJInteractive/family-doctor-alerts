@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'For clinics — Family Doctor Alerts',
+  title: 'For clinics | Family Doctor Alerts',
   description:
     'List your clinic as a Verified Accepting Clinic: one flat monthly fee, full control of your Accepting / Waitlist / Paused status, 3 months free to start.',
 };
@@ -31,7 +31,7 @@ export default function ForClinicsPage() {
         <h2>One subscription: Verified</h2>
         <div className="plans">
           <div className="plan">
-            <h3>Listed — Free</h3>
+            <h3>Listed: Free</h3>
             <p className="price">
               $0<small> /month</small>
             </p>
@@ -48,7 +48,7 @@ export default function ForClinicsPage() {
             </p>
             <p>
               Early-adopter rate, locked for early clinics. Later, new clinics
-              join at $159/month. Per location. Flat monthly fee — never
+              join at $159/month. Per location. Flat monthly fee, never
               per patient.
             </p>
             <ul>
@@ -71,7 +71,7 @@ export default function ForClinicsPage() {
             Start with 3 months free Verified. Keep your status current
             (weekly is enough) and patients will find you. After the pilot,
             billing starts at the early-adopter rate of $109/month, per
-            location. Cancel anytime — there is no per-patient fee, ever.
+            location. Cancel anytime. There is no per-patient fee, ever.
           </p>
           <p>
             <Link className="btn btn-teal" href="/portal">
@@ -81,7 +81,7 @@ export default function ForClinicsPage() {
           <p className="fine-print">
             Clinic onboarding is manual for now: we set up your login and
             listing with you directly. Online self-serve checkout opens once
-            the Stripe account is connected — see the launch checklist.
+            the Stripe account is connected. See the launch checklist.
           </p>
         </div>
       </div>

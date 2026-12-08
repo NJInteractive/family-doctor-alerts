@@ -4,7 +4,7 @@ import Footer from '@/components/Footer';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Family Doctor Alerts — Find a family doctor near you',
+  title: 'Family Doctor Alerts | Find a family doctor near you',
   description:
     'Find a family doctor in Ontario who is accepting new patients, and get one email alert when a clinic in your area starts accepting.',
 };

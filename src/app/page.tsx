@@ -32,7 +32,7 @@ export default async function HomePage() {
             </div>
             <h2>Get an alert when a spot opens near you</h2>
             <p>
-              One email when a clinic in your area starts accepting — that&apos;s
+              One email when a clinic in your area starts accepting. That&apos;s
               it. No newsletters, no spam, unsubscribe in one tap.
             </p>
             <AlertSignup clinics={clinics} />
@@ -53,7 +53,7 @@ export default async function HomePage() {
               <h3>The clinic reviews</h3>
               <p>
                 The clinic reviews every request itself, against its own scope
-                and capacity — then invites, waitlists, or declines.
+                and capacity, then invites, waitlists, or declines.
               </p>
             </div>
             <div className="step">
