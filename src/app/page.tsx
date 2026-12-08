@@ -17,7 +17,7 @@ export default async function HomePage() {
             <h1>Find a family doctor near you</h1>
             <p className="lede">
               See which clinics near you are accepting new patients, and get
-              one email the moment a clinic in your area starts accepting.
+              an email the moment a clinic in your area starts accepting.
             </p>
             <ClinicSearch clinics={clinics} />
           </div>
@@ -32,7 +32,7 @@ export default async function HomePage() {
             </div>
             <h2>Get an alert when a spot opens near you</h2>
             <p>
-              One email when a clinic in your area starts accepting. That&apos;s
+              An email when a clinic in your area starts accepting. That&apos;s
               it. No newsletters, no spam, unsubscribe in one tap.
             </p>
             <AlertSignup clinics={clinics} />
