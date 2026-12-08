@@ -60,7 +60,7 @@ export default function HowItWorksPage() {
         <p>
           Register with{' '}
           <a
-            href="https://www.health.gov.on.ca/en/ms/healthcareconnect/"
+            href="https://www.ontario.ca/page/health-care-connect-find-family-doctor-or-nurse-practitioner"
             target="_blank"
             rel="noreferrer"
           >
