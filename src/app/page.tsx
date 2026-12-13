@@ -6,6 +6,13 @@ import Link from 'next/link';
 /** Home / search page. Design: Jane-style prototype — soft mint rounded
  *  rectangle hero, headline "Find a family doctor near you", search card,
  *  clinic list (accepting first), alert signup band. */
+
+// Listings must be fresh on every request: a clinic flipping its status
+// in the portal has to show on the home page immediately, not at the
+// next build. Without this the page is statically rendered at build time
+// and serves the build-time snapshot of the clinics table.
+export const dynamic = 'force-dynamic';
+
 export default async function HomePage() {
   const clinics = await getClinics();
 

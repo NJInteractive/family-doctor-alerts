@@ -30,6 +30,10 @@ export default function PortalPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [messageIsError, setMessageIsError] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Increments on every auth event (initial load, sign-in, token refresh).
+  // The clinic load depends on it so a refresh that lands after the first
+  // query re-runs the load with the fresh token.
+  const [sessionNonce, setSessionNonce] = useState(0);
 
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -42,6 +46,7 @@ export default function PortalPage() {
     setSb(client);
     client.auth.getSession().then(({ data }) => {
       setUserEmail(data.session?.user?.email ?? null);
+      setSessionNonce((n) => n + 1);
     });
     // Re-check the linked clinic whenever the session changes (sign-in,
     // sign-out, token refresh). Without this, a page loaded with a stale
@@ -50,6 +55,7 @@ export default function PortalPage() {
       data: { subscription },
     } = client.auth.onAuthStateChange((_event, session) => {
       setUserEmail(session?.user?.email ?? null);
+      setSessionNonce((n) => n + 1);
     });
     return () => subscription.unsubscribe();
   }, []);
@@ -69,7 +75,7 @@ export default function PortalPage() {
 
   useEffect(() => {
     if (userEmail) loadMyClinic();
-  }, [userEmail, loadMyClinic]);
+  }, [userEmail, loadMyClinic, sessionNonce]);
 
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
@@ -115,7 +121,7 @@ export default function PortalPage() {
         ? 'The clinic portal is not connected yet. Supabase is still being set up.'
         : data.error === 'forbidden'
           ? 'Your login is not linked to a clinic yet. Contact Family Doctor Alerts to link it.'
-          : `Could not update the status. Please try again. (Error: ${data.error ?? 'unknown'})`);
+          : 'Could not update the status. Please try again.');
       return;
     }
     setStatus(next);

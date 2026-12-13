@@ -134,3 +134,12 @@ grant select on public.clinic_admins to authenticated;
 grant insert on public.alert_subscriptions to anon, authenticated;
 grant select on public.subscriptions to authenticated;
 -- alert_queue has no policy and is server-only (service-role key): no grant.
+-- The service-role key (server only) bypasses RLS but still needs base
+-- table privileges, like any other role. Without these, server-side work
+-- (portal status check, alert signup, queue processing, Stripe webhook)
+-- fails with 42501 "permission denied" even though the key is valid.
+grant select, insert, update, delete on public.clinic_admins to service_role;
+grant select, insert, update, delete on public.clinics to service_role;
+grant select, insert, update, delete on public.alert_subscriptions to service_role;
+grant select, insert, update, delete on public.alert_queue to service_role;
+grant select, insert, update, delete on public.subscriptions to service_role;
