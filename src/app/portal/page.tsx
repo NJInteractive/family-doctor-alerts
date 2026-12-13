@@ -28,6 +28,7 @@ export default function PortalPage() {
   const [status, setStatus] = useState<ClinicStatus>('accepting');
   const [queued, setQueued] = useState<number | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [messageIsError, setMessageIsError] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -86,6 +87,7 @@ export default function PortalPage() {
     if (!sb) return;
     setBusy(true);
     setMessage(null);
+    setMessageIsError(false);
     const { data: session } = await sb.auth.getSession();
     const token = session.session?.access_token;
     const res = await fetch('/api/portal/status', {
@@ -99,6 +101,7 @@ export default function PortalPage() {
     const data = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) {
+      setMessageIsError(true);
       setMessage(data.error === 'not_configured'
         ? 'The clinic portal is not connected yet. Supabase is still being set up.'
         : data.error === 'forbidden'
@@ -226,7 +229,7 @@ export default function PortalPage() {
                 {queued !== null && status === 'accepting' && (
                   <p className="form-msg ok">{queued} alert(s) queued.</p>
                 )}
-                {message && <p className="form-msg ok">{message}</p>}
+                {message && <p className={messageIsError ? 'form-msg err' : 'form-msg ok'}>{message}</p>}
               </>
             ) : (
               <p>
