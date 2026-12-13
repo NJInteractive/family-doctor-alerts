@@ -106,7 +106,7 @@ export default function PortalPage() {
         ? 'The clinic portal is not connected yet. Supabase is still being set up.'
         : data.error === 'forbidden'
           ? 'Your login is not linked to a clinic yet. Contact Family Doctor Alerts to link it.'
-          : 'Could not update the status. Please try again.');
+          : `Could not update the status. Please try again. (Error: ${data.error ?? 'unknown'})`);
       return;
     }
     setStatus(next);
