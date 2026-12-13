@@ -120,3 +120,17 @@ create policy "admins read own subscription"
         and clinic_admins.clinic_id = subscriptions.clinic_id
     )
   );
+
+-- ------------------------------------------------------- base privileges
+-- RLS policies alone do NOT let a role touch a table: Postgres checks the
+-- table-level privilege first, and only then applies the policy. Without
+-- these grants every anon/authenticated query fails with 42501 "permission
+-- denied" and the site silently falls back (listings) or reports "not
+-- linked" (portal) even when the data and policies are correct. Each grant
+-- below matches exactly what its policy promises; the service-role key
+-- (server only) bypasses RLS and is unaffected.
+grant select on public.clinics to anon, authenticated;
+grant select on public.clinic_admins to authenticated;
+grant insert on public.alert_subscriptions to anon, authenticated;
+grant select on public.subscriptions to authenticated;
+-- alert_queue has no policy and is server-only (service-role key): no grant.
