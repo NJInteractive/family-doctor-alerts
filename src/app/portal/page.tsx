@@ -43,6 +43,15 @@ export default function PortalPage() {
     client.auth.getSession().then(({ data }) => {
       setUserEmail(data.session?.user?.email ?? null);
     });
+    // Re-check the linked clinic whenever the session changes (sign-in,
+    // sign-out, token refresh). Without this, a page loaded with a stale
+    // token can show "not linked" even though the link exists, until reload.
+    const {
+      data: { subscription },
+    } = client.auth.onAuthStateChange((_event, session) => {
+      setUserEmail(session?.user?.email ?? null);
+    });
+    return () => subscription.unsubscribe();
   }, []);
 
   const loadMyClinic = useCallback(async () => {

@@ -34,6 +34,7 @@ export async function POST(req: Request) {
 
   const { data: userData, error: userError } = await admin.auth.getUser(token);
   if (userError || !userData.user) {
+    console.error('[portal] getUser failed:', userError?.message ?? 'no user returned');
     return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
   }
 
@@ -58,6 +59,7 @@ export async function POST(req: Request) {
     .eq('clinic_id', clinicId)
     .maybeSingle();
   if (linkError || !link) {
+    console.error('[portal] link check failed:', linkError?.message ?? 'no link row');
     return NextResponse.json(
       { ok: false, error: 'forbidden', message: 'Your login is not linked to this clinic.' },
       { status: 403 },
