@@ -93,14 +93,15 @@ export default async function ForClinicsPage({
             location. Cancel anytime. There is no per-patient fee, ever.
           </p>
           <p>
-            <Link className="btn btn-teal" href="/portal">
-              Claim your clinic&apos;s — Clinic Login
+            <Link className="btn btn-teal" href="/claim">
+              Claim your clinic
             </Link>
           </p>
           <p className="fine-print">
-            Clinic onboarding is manual for now: we set up your login and
-            listing with you directly. Online self-serve checkout opens once
-            the Stripe account is connected. See the launch checklist.
+            Checkout takes a minute and nothing is charged today. We verify
+            every claim before the Verified badge and clinic login go live,
+            usually within one business day. Already verified?{' '}
+            <Link href="/portal">Clinic Login</Link>
           </p>
         </div>
       </div>

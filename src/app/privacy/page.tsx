@@ -33,7 +33,10 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Clinics:</strong> your clinic&apos;s public listing
-            details (name, area, languages, status) and your login email.
+            details (name, area, languages, status), your login email, and
+            the contact details you give us when claiming your listing.
+            Payments are processed by Stripe; we never see or store card
+            numbers.
           </li>
         </ul>
 

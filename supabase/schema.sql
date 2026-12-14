@@ -193,3 +193,34 @@ alter table public.clinics add column if not exists next_steps text;
 alter table public.patient_requests add column if not exists postal_area text;
 alter table public.patient_requests add column if not exists preferred_language text;
 alter table public.patient_requests add column if not exists household_size text;
+
+-- ------------------------------------------------------------ clinic_claims
+-- Claim flow: a clinic claims its listing (or registers a new one), pays
+-- through Stripe checkout (60-day free trial, card on file), and only then
+-- is verified by the owner before the Verified badge and portal login are
+-- switched on. Payment alone never verifies a clinic: anyone could
+-- otherwise claim a clinic they do not own and intercept its requests.
+-- New clinics get a hidden pending clinics row (is_pending) so the
+-- subscription has something to attach to; it stays out of the directory
+-- until verification.
+alter table public.clinics add column if not exists is_pending boolean not null default false;
+
+create table if not exists public.clinic_claims (
+  id uuid primary key default gen_random_uuid(),
+  clinic_id text references public.clinics (id) on delete set null,
+  clinic_name text not null,
+  address_line text,
+  city text,
+  postal_code text,
+  contact_name text not null,
+  contact_email text not null,
+  contact_phone text not null,
+  status text not null default 'pending_payment'
+    check (status in ('pending_payment', 'pending_verification', 'verified', 'rejected')),
+  stripe_checkout_session_id text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.clinic_claims enable row level security;
+-- No public policies: service role only, like patient_requests.

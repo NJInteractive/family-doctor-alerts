@@ -95,6 +95,7 @@ export async function getClinics(): Promise<Clinic[]> {
   const { data, error } = await sb
     .from('clinics')
     .select('*')
+    .eq('is_pending', false)
     .order('name');
   if (error || !data) {
     console.error('[clinics] Supabase read failed, using sample data:', error?.message);

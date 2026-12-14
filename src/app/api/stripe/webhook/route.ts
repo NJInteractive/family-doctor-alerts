@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getStripe } from '@/lib/stripe';
 import { getSupabaseAdmin } from '@/lib/supabase';
+import { sendClaimConfirmationEmail, sendClaimNotificationEmail } from '@/lib/mailer';
 
 /**
  * POST /api/stripe/webhook
@@ -56,7 +57,7 @@ export async function POST(req: Request) {
           id: string;
           customer: string;
           subscription: string | null;
-          metadata?: { clinic_id?: string; rate?: string };
+          metadata?: { clinic_id?: string; claim_id?: string; rate?: string };
         };
         if (session.subscription && session.metadata?.clinic_id) {
           const { error } = await admin.from('subscriptions').upsert(
@@ -71,6 +72,33 @@ export async function POST(req: Request) {
             { onConflict: 'stripe_subscription_id' },
           );
           if (error) throw error;
+        }
+        if (session.metadata?.claim_id) {
+          // Paid claim: verification is next. Payment alone never flips
+          // the Verified badge or creates a login.
+          const { data: claim } = await admin
+            .from('clinic_claims')
+            .update({ status: 'pending_verification', updated_at: new Date().toISOString() })
+            .eq('id', session.metadata.claim_id)
+            .select('clinic_name, contact_name, contact_email, contact_phone, address_line')
+            .maybeSingle();
+          if (claim) {
+            try {
+              await sendClaimNotificationEmail({
+                clinicName: claim.clinic_name,
+                contactName: claim.contact_name,
+                contactEmail: claim.contact_email,
+                contactPhone: claim.contact_phone,
+                isExistingListing: !claim.address_line,
+              });
+              await sendClaimConfirmationEmail({
+                to: claim.contact_email,
+                clinicName: claim.clinic_name,
+              });
+            } catch (err) {
+              console.error('[stripe] claim emails failed:', err);
+            }
+          }
         }
         break;
       }

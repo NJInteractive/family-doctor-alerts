@@ -109,7 +109,8 @@ export default async function ClinicPage({
                 directly to ask.
               </p>
               <p className="fine-print">
-                Is this your clinic? <Link href="/for-clinics">Claim your
+                Is this your clinic?{' '}
+                <Link href={`/claim?clinic=${clinic.id}`}>Claim your
                 listing</Link> to control your status and receive patient
                 requests, or contact us to correct or remove this listing.
               </p>

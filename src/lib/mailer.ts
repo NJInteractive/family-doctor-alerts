@@ -211,6 +211,87 @@ export async function sendRequestConfirmationEmail(input: {
   }
 }
 
+/** Owner notification when a clinic claim is paid and waiting for
+ *  verification. Goes to OWNER_EMAIL, falling back to the sending mailbox
+ *  (the owner's own address during testing). */
+export async function sendClaimNotificationEmail(input: {
+  clinicName: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  isExistingListing: boolean;
+}): Promise<SendResult> {
+  const t = getTransporter();
+  if (!t) {
+    return { sent: false, reason: 'mailer_not_configured' };
+  }
+  const to = process.env.OWNER_EMAIL ?? process.env.GMAIL_SMTP_USER;
+  if (!to) {
+    return { sent: false, reason: 'mailer_not_configured' };
+  }
+  const subject = `Clinic claim to verify: ${input.clinicName} | Family Doctor Alerts`;
+  const text = [
+    `${input.clinicName} has claimed ${input.isExistingListing ? 'its listing' : 'a new listing'} and completed checkout.`,
+    '',
+    `Contact: ${input.contactName}`,
+    `Email: ${input.contactEmail}`,
+    `Phone: ${input.contactPhone}`,
+    '',
+    'Verify it is really the clinic before switching on the Verified',
+    'badge and portal login. The 60-day free trial is already running.',
+    '',
+    'Family Doctor Alerts',
+  ].join('\n');
+  const html = `<p><strong>${escapeHtml(input.clinicName)}</strong> has claimed ${input.isExistingListing ? 'its listing' : 'a new listing'} and completed checkout.</p>
+<p>Contact: ${escapeHtml(input.contactName)}<br>Email: ${escapeHtml(input.contactEmail)}<br>Phone: ${escapeHtml(input.contactPhone)}</p>
+<p>Verify it is really the clinic before switching on the Verified badge and portal login. The 60-day free trial is already running.</p>
+<p>Family Doctor Alerts</p>`;
+  try {
+    await t.sendMail({ from: process.env.MAIL_FROM, to, subject, text, html });
+    return { sent: true };
+  } catch (err) {
+    console.error('[mailer] claim notification send failed:', err);
+    return { sent: false, reason: 'send_failed' };
+  }
+}
+
+/** Confirmation to the claiming clinic: checkout done, verification next,
+ *  login details follow once verified. */
+export async function sendClaimConfirmationEmail(input: {
+  to: string;
+  clinicName: string;
+}): Promise<SendResult> {
+  const t = getTransporter();
+  if (!t) {
+    return { sent: false, reason: 'mailer_not_configured' };
+  }
+  const subject = `Claim received for ${input.clinicName} | Family Doctor Alerts`;
+  const text = [
+    `Thanks for claiming ${input.clinicName} on Family Doctor Alerts.`,
+    '',
+    'Your 2-month free Verified pilot has started and nothing was charged',
+    'today. Before your Verified badge and clinic login go live, we',
+    'verify every claim, usually within one business day. We may call',
+    'the clinic to confirm.',
+    '',
+    'Once verified, we will email your login details so you can set your',
+    'status and start receiving patient requests.',
+    '',
+    'Family Doctor Alerts',
+  ].join('\n');
+  const html = `<p>Thanks for claiming <strong>${escapeHtml(input.clinicName)}</strong> on Family Doctor Alerts.</p>
+<p>Your 2-month free Verified pilot has started and nothing was charged today. Before your Verified badge and clinic login go live, we verify every claim, usually within one business day. We may call the clinic to confirm.</p>
+<p>Once verified, we will email your login details so you can set your status and start receiving patient requests.</p>
+<p>Family Doctor Alerts</p>`;
+  try {
+    await t.sendMail({ from: process.env.MAIL_FROM, to: input.to, subject, text, html });
+    return { sent: true };
+  } catch (err) {
+    console.error('[mailer] claim confirmation send failed:', err);
+    return { sent: false, reason: 'send_failed' };
+  }
+}
+
 /** Monthly numbers email to a Verified clinic: patient requests received
  *  through the site, patients waiting for alerts, alerts sent. This is the
  *  renewal evidence, so it stays factual and short. */
