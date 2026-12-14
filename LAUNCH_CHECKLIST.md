@@ -34,7 +34,7 @@ launched until every item is checked.**
   and $199/mo (regular) prices; paste the price IDs into env vars.
 - [ ] Add the webhook endpoint `/api/stripe/webhook` and set
   `STRIPE_WEBHOOK_SECRET`. Run a test checkout in test mode first.
-- [ ] Confirm the 90-day trial is applied (3 months free pilot).
+- [ ] Confirm the 60-day trial is applied (2 months free pilot).
 
 ## 5. Lawyer review — Angad sends it himself
 - [ ] Angad sends the **hypothetical** lawyer brief

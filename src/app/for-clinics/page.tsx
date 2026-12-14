@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'For clinics | Family Doctor Alerts',
   description:
-    'List your clinic as a Verified Accepting Clinic: one flat monthly fee, full control of your Accepting / Waitlist / Paused status, 3 months free to start.',
+    'List your clinic as a Verified Accepting Clinic: one flat monthly fee, full control of your Accepting / Waitlist / Paused status, 2 months free to start.',
 };
 
 export default function ForClinicsPage() {
@@ -59,7 +59,7 @@ export default function ForClinicsPage() {
               <li>Listed accepting-first, included in patient alerts</li>
               <li>Your own status control: Accepting / Waitlist / Paused</li>
               <li>
-                <strong>3 months free</strong> Verified pilot to start
+                <strong>2 months free</strong> Verified pilot to start
               </li>
             </ul>
           </div>
@@ -68,7 +68,7 @@ export default function ForClinicsPage() {
         <div className="prose" style={{ marginTop: 28 }}>
           <h2>How the pilot works</h2>
           <p>
-            Start with 3 months free Verified. Keep your status current
+            Start with 2 months free Verified. Keep your status current
             (weekly is enough) and patients will find you. After the pilot,
             billing starts at the early-adopter rate of $159/month, per
             location. Cancel anytime. There is no per-patient fee, ever.

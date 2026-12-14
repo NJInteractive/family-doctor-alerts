@@ -67,7 +67,7 @@ Copy `.env.example` to `.env.local`. Every variable is documented there.
 |---|---|
 | `/` | Home / search — hero, postal-code + language search, clinic list (accepting first), alert signup band |
 | `/how-it-works` | Patient explanation, clinic-decides model, what we never hold |
-| `/for-clinics` | Pricing: Listed free, Verified $159/mo early / $199/mo later, 3 months free pilot |
+| `/for-clinics` | Pricing: Listed free, Verified $159/mo early / $199/mo later, 2 months free pilot |
 | `/portal` | Clinic login (Supabase Auth) + Accepting / Waitlist / Paused status control |
 | `/privacy` | Privacy policy — no OHIP, no health info, CASL consent + unsubscribe |
 | `/alerts/confirmed` | Alert signup confirmation landing page |
@@ -80,7 +80,7 @@ Copy `.env.example` to `.env.local`. Every variable is documented there.
 | `GET /api/alerts/unsubscribe?token=…` | One-tap unsubscribe, no login |
 | `POST /api/alerts/process-queue` | Sends pending queued alerts (max 50/call). Protected by `ALERT_QUEUE_SECRET` when set. Leaves rows pending when the mailer is not configured. |
 | `POST /api/portal/status` | Verifies the clinic login server-side, updates the clinic status, and queues alert emails when flipping to Accepting |
-| `POST /api/stripe/checkout` | Creates a Checkout Session: Verified subscription, 90-day free trial, then $159 or $199/mo |
+| `POST /api/stripe/checkout` | Creates a Checkout Session: Verified subscription, 60-day free trial, then $159 or $199/mo |
 | `POST /api/stripe/webhook` | Verifies the Stripe signature and records subscription state |
 
 Queue processing can also run from the command line: `npm run process-queue`
@@ -120,7 +120,7 @@ failed), `subscriptions` (Stripe state, written by the webhook).
    `customer.subscription.created/updated/deleted`, and
    `invoice.payment_succeeded`. Copy the signing secret into
    `STRIPE_WEBHOOK_SECRET`.
-4. Checkout creates a subscription with a **90-day trial** (the 3-month free
+4. Checkout creates a subscription with a **60-day trial** (the 2-month free
    Verified pilot) — no charge happens at signup.
 
 ## Adding the first real clinics
@@ -171,7 +171,7 @@ alert emails sent immediately when a clinic flips to Accepting, no
 duplicates on re-save; unsubscribe links. Sender is temporarily Angad's
 Gmail via app password; Zoho mailbox on the domain replaces it pre-launch.
 
-**Working once Stripe is configured:** Verified checkout (90-day trial,
+**Working once Stripe is configured:** Verified checkout (60-day trial,
 then $159/$199 per location); webhook records subscription state.
 
 **Deliberately not built:** self-serve clinic signup (onboarding is manual

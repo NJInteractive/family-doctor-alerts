@@ -3,7 +3,7 @@
 // Verified subscriptions ONLY — one tier, flat monthly fee, never per patient:
 //   - Early-adopter rate: $159/month (locked for early clinics)
 //   - Regular rate:       $199/month (for clinics joining later)
-//   - 3 months free Verified pilot: Stripe trial, 90 days, then billing starts.
+//   - 2 months free Verified pilot: Stripe trial, 60 days, then billing starts.
 // Featured does NOT exist (parked Dec 3, 2026 — it returns only if directory
 // density ever justifies paying for top placement).
 //
@@ -51,8 +51,8 @@ export function getVerifiedPriceId(rate: VerifiedRate): string | null {
   return id && !id.startsWith('price_') ? null : (id ?? null);
 }
 
-/** The 3-month free Verified pilot, as a Stripe trial length in days. */
-export const VERIFIED_TRIAL_DAYS = 90;
+/** The 2-month free Verified pilot, as a Stripe trial length in days. */
+export const VERIFIED_TRIAL_DAYS = 60;
 
 /** Flat monthly fee in cents, for display only — Stripe is the source of
  *  truth for the actual charge (the price IDs above). */

@@ -10,7 +10,7 @@ import { getSupabaseAdmin } from '@/lib/supabase';
  *
  * Handled events:
  *   - checkout.session.completed — links the Stripe customer + subscription
- *     to the clinic (from session metadata), trial ends 90 days out.
+ *     to the clinic (from session metadata), trial ends 60 days out.
  *   - customer.subscription.created / updated / deleted — keeps the
  *     subscription row current (status, trial end, current period end).
  *   - invoice.payment_succeeded — records a successful payment.

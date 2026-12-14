@@ -6,9 +6,9 @@ import { getStripe, getVerifiedPriceId, isStripeConfigured, VERIFIED_TRIAL_DAYS,
  * Body: { clinicId: string, rate?: 'early' | 'later' }
  *
  * Creates a Stripe Checkout Session for a Verified subscription:
- * mode 'subscription', 90-day free trial (the 3-month free Verified pilot),
+ * mode 'subscription', 60-day free trial (the 2-month free Verified pilot),
  * then the flat monthly fee. No charge happens at checkout — the trial
- * means the first payment is 90 days out.
+ * means the first payment is 60 days out.
  *
  * Until Stripe is configured (keys + price IDs in env), this answers 503.
  * Clinic onboarding is manual for now; this route is the self-serve path
