@@ -26,6 +26,25 @@ export async function POST(req: Request) {
   const postalCode = typeof body.postalCode === 'string' && body.postalCode ? body.postalCode : null;
   const consent = body.consent === true;
 
+  // Alerts exist only for Verified clinics. Unverified listings never flip
+  // status (no portal login), so a subscription to one would wait forever.
+  if (clinicId) {
+    const admin = getSupabaseAdmin();
+    if (admin) {
+      const { data: clinic } = await admin
+        .from('clinics')
+        .select('tier')
+        .eq('id', clinicId)
+        .maybeSingle();
+      if (!clinic || clinic.tier !== 'verified') {
+        return NextResponse.json(
+          { ok: false, error: 'clinic_not_verified' },
+          { status: 400 },
+        );
+      }
+    }
+  }
+
   const result = await subscribeToAlerts({ email, clinicId, postalCode, consent });
 
   if (!result.ok) {

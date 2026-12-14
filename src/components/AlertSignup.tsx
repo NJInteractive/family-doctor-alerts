@@ -92,11 +92,15 @@ export default function AlertSignup({
         onChange={(e) => setClinicId(e.target.value)}
       >
         <option value="">Any clinic near me</option>
-        {clinics.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}, {c.area}
-          </option>
-        ))}
+        {/* Alerts exist only for Verified clinics; unverified listings
+            never flip status, so they are not offered here. */}
+        {clinics
+          .filter((c) => c.tier === 'verified')
+          .map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}, {c.area}
+            </option>
+          ))}
       </select>
       <label className="consent-row">
         <input
