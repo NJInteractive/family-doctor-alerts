@@ -25,6 +25,7 @@ export default function PortalPage() {
   const [password, setPassword] = useState('');
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [clinicId, setClinicId] = useState('');
+  const [clinicLoaded, setClinicLoaded] = useState(false);
   const [clinicName, setClinicName] = useState('');
   const [status, setStatus] = useState<ClinicStatus>('accepting');
   const [queued, setQueued] = useState<number | null>(null);
@@ -77,6 +78,9 @@ export default function PortalPage() {
         setStatus(c.status);
       }
     }
+    // Only after a load attempt may the page claim "not linked"; before
+    // that it shows a loading line instead of flashing a false warning.
+    setClinicLoaded(true);
   }, [sb]);
 
   useEffect(() => {
@@ -139,6 +143,7 @@ export default function PortalPage() {
     await sb?.auth.signOut();
     setUserEmail(null);
     setClinicId('');
+    setClinicLoaded(false);
     setClinicName('');
   }
 
@@ -363,12 +368,14 @@ export default function PortalPage() {
                   ))
                 )}
               </>
-            ) : (
+            ) : clinicLoaded ? (
               <p>
                 Your login is not linked to a clinic yet. Contact Family
                 Doctor Alerts and we will link it. Clinics are onboarded
                 manually for now.
               </p>
+            ) : (
+              <p className="fine-print">Loading your clinic…</p>
             )}
           </div>
         )}
