@@ -96,3 +96,7 @@ launched until every item is checked.**
   is proven. Track: signups per clinic, alerts sent, unsubscribes, and
   clinic status freshness (a clinic that never updates its status goes
   stale — the pilot asks clinics to confirm weekly).
+- Feedback section (Angad, Dec 14, 2026, add later): anonymous, two
+  fields only — patient or clinic, and their suggestion. Store in a
+  feedback table and email the owner; honeypot for spam. No reply
+  possible by design.

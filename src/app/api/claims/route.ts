@@ -133,7 +133,7 @@ export async function POST(req: Request) {
         metadata: { clinic_id: resolvedClinicId, claim_id: claim.id, tier: 'verified', rate: 'early' },
       },
       metadata: { clinic_id: resolvedClinicId, claim_id: claim.id, tier: 'verified', rate: 'early' },
-      success_url: `${siteUrl}/for-clinics?checkout=success&clinic=${encodeURIComponent(resolvedClinicId)}`,
+      success_url: `${siteUrl}/claim/complete`,
       cancel_url: `${siteUrl}/claim?cancelled=1${clinicId ? `&clinic=${encodeURIComponent(clinicId)}` : ''}`,
     });
     await admin

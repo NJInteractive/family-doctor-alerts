@@ -51,7 +51,7 @@ export async function POST(req: Request) {
         metadata: { clinic_id: clinicId, tier: 'verified', rate },
       },
       metadata: { clinic_id: clinicId, tier: 'verified', rate },
-      success_url: `${siteUrl}/for-clinics?checkout=success&clinic=${encodeURIComponent(clinicId)}`,
+      success_url: `${siteUrl}/claim/complete`,
       cancel_url: `${siteUrl}/for-clinics?checkout=cancelled`,
     });
     return NextResponse.json({ ok: true, url: session.url });
