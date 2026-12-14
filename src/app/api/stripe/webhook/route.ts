@@ -59,7 +59,7 @@ export async function POST(req: Request) {
           metadata?: { clinic_id?: string; rate?: string };
         };
         if (session.subscription && session.metadata?.clinic_id) {
-          await admin.from('subscriptions').upsert(
+          const { error } = await admin.from('subscriptions').upsert(
             {
               clinic_id: session.metadata.clinic_id,
               stripe_customer_id: session.customer,
@@ -70,6 +70,7 @@ export async function POST(req: Request) {
             },
             { onConflict: 'stripe_subscription_id' },
           );
+          if (error) throw error;
         }
         break;
       }
@@ -81,11 +82,15 @@ export async function POST(req: Request) {
           customer: string;
           status: string;
           trial_end: number | null;
-          current_period_end: number;
+          // Pre-2025-03-31.basil accounts send this on the subscription;
+          // newer accounts send it on each subscription item instead.
+          current_period_end?: number;
+          items?: { data?: Array<{ current_period_end?: number }> };
           metadata?: { clinic_id?: string; rate?: string };
         };
         if (sub.metadata?.clinic_id) {
-          await admin.from('subscriptions').upsert(
+          const periodEnd = sub.current_period_end ?? sub.items?.data?.[0]?.current_period_end;
+          const { error } = await admin.from('subscriptions').upsert(
             {
               clinic_id: sub.metadata.clinic_id,
               stripe_customer_id: sub.customer,
@@ -93,21 +98,29 @@ export async function POST(req: Request) {
               rate: sub.metadata.rate ?? 'early',
               status: sub.status,
               trial_end: sub.trial_end ? new Date(sub.trial_end * 1000).toISOString() : null,
-              current_period_end: new Date(sub.current_period_end * 1000).toISOString(),
+              current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
               updated_at: new Date().toISOString(),
             },
             { onConflict: 'stripe_subscription_id' },
           );
+          if (error) throw error;
         }
         break;
       }
       case 'invoice.payment_succeeded': {
-        const invoice = event.data.object as { subscription: string | null };
-        if (invoice.subscription) {
-          await admin
+        const invoice = event.data.object as {
+          // Pre-basil: top-level. Basil and later: under parent.
+          subscription?: string | null;
+          parent?: { subscription_details?: { subscription?: string | null } };
+        };
+        const subscriptionId =
+          invoice.subscription ?? invoice.parent?.subscription_details?.subscription;
+        if (subscriptionId) {
+          const { error } = await admin
             .from('subscriptions')
             .update({ updated_at: new Date().toISOString() })
-            .eq('stripe_subscription_id', invoice.subscription);
+            .eq('stripe_subscription_id', subscriptionId);
+          if (error) throw error;
         }
         break;
       }
