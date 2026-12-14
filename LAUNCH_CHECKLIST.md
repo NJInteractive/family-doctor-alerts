@@ -30,10 +30,13 @@ launched until every item is checked.**
   fallback) before launch.
 
 ## 4. Stripe account — create it
-- [ ] Create the account; create product “Verified” with $159/mo (early)
-  and $199/mo (regular) prices; paste the price IDs into env vars.
-- [ ] Add the webhook endpoint `/api/stripe/webhook` and set
-  `STRIPE_WEBHOOK_SECRET`. Run a test checkout in test mode first.
+- [x] Create the account; create product “Verified Clinic Listing” with
+  $159/mo (early) and $199/mo (regular) prices; price IDs in env vars
+  (sandbox, Dec 14, 2026).
+- [x] Webhook destination `/api/stripe/webhook` created (5 events,
+  snapshot payloads) and `STRIPE_WEBHOOK_SECRET` set; secret key set
+  Dec 14, 2026. Live-mode copies of product, prices, webhook and keys
+  still needed at launch.
 - [ ] Confirm the 60-day trial is applied (2 months free pilot).
 - [ ] Set `contact_email` for every Verified clinic (patient-request notifications and the monthly numbers email go there).
 
