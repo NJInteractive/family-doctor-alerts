@@ -138,6 +138,9 @@ export async function sendRequestNotificationEmail(input: {
   patientName: string;
   patientEmail: string;
   patientPhone: string | null;
+  postalArea: string;
+  preferredLanguage: string;
+  householdSize: string;
   portalUrl: string;
 }): Promise<SendResult> {
   const t = getTransporter();
@@ -149,6 +152,9 @@ export async function sendRequestNotificationEmail(input: {
     `Name: ${input.patientName}`,
     `Email: ${input.patientEmail}`,
     ...(input.patientPhone ? [`Phone: ${input.patientPhone}`] : []),
+    `Postal code area: ${input.postalArea}`,
+    `Preferred language: ${input.preferredLanguage}`,
+    `Household: ${input.householdSize}`,
   ];
   const text = [
     `A patient asked to join ${input.clinicName} through Family Doctor Alerts.`,

@@ -185,3 +185,11 @@ grant select, insert, update, delete on public.patient_requests to service_role;
 -- clinic invites, waitlists or declines a patient request.
 alter table public.clinics add column if not exists phone text;
 alter table public.clinics add column if not exists next_steps text;
+
+-- Structured context on a patient request, so a clinic has a real basis
+-- for invite / waitlist / decline without any health information:
+-- postal code area (first 3 characters only), preferred language, and
+-- household size. No free-text field, by design.
+alter table public.patient_requests add column if not exists postal_area text;
+alter table public.patient_requests add column if not exists preferred_language text;
+alter table public.patient_requests add column if not exists household_size text;

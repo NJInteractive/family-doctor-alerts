@@ -13,12 +13,40 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 export type PatientRequestStatus = 'new' | 'invited' | 'waitlisted' | 'declined';
 
+/** Structured context a patient shares with a clinic. Deliberately no
+ *  health information and no free text: postal code area, language and
+ *  household size are the legitimate fit questions. */
+export const REQUEST_LANGUAGES = [
+  'English',
+  'French',
+  'Punjabi',
+  'Hindi',
+  'Urdu',
+  'Mandarin',
+  'Cantonese',
+  'Spanish',
+  'Portuguese',
+  'Italian',
+  'Arabic',
+  'Tagalog',
+  'Other',
+] as const;
+
+export const HOUSEHOLD_SIZES = ['Just me', '2 people', '3 or more people'] as const;
+
+/** A declined patient may request again after this long. Circumstances and
+ *  clinic capacity both change; a permanent block helps nobody. */
+export const DECLINE_COOLDOWN_MONTHS = 6;
+
 export interface PatientRequest {
   id: string;
   clinicId: string;
   patientName: string;
   patientEmail: string;
   patientPhone: string | null;
+  postalArea: string | null;
+  preferredLanguage: string | null;
+  householdSize: string | null;
   status: PatientRequestStatus;
   createdAt: string;
 }

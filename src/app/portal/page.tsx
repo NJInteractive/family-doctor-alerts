@@ -403,6 +403,18 @@ export default function PortalPage() {
                           month: 'short',
                           day: 'numeric',
                         })}
+                        {(r.postalArea || r.preferredLanguage || r.householdSize) && (
+                          <>
+                            <br />
+                            {[
+                              r.postalArea ? `Postal area ${r.postalArea}` : null,
+                              r.preferredLanguage,
+                              r.householdSize,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </>
+                        )}
                       </div>
                       <div className="status-buttons">
                         {(

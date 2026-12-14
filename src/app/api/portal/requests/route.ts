@@ -31,7 +31,7 @@ export async function GET(req: Request) {
   const [{ data: rows, error: rowsError }, numbers] = await Promise.all([
     admin
       .from('patient_requests')
-      .select('id, clinic_id, patient_name, patient_email, patient_phone, status, created_at')
+      .select('id, clinic_id, patient_name, patient_email, patient_phone, postal_area, preferred_language, household_size, status, created_at')
       .eq('clinic_id', clinicId)
       .order('created_at', { ascending: false })
       .limit(200),
@@ -48,6 +48,9 @@ export async function GET(req: Request) {
     patientName: r.patient_name,
     patientEmail: r.patient_email,
     patientPhone: r.patient_phone,
+    postalArea: r.postal_area,
+    preferredLanguage: r.preferred_language,
+    householdSize: r.household_size,
     status: r.status,
     createdAt: r.created_at,
   }));

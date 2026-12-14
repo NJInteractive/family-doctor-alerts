@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { Clinic } from '@/lib/clinics';
+import { HOUSEHOLD_SIZES, REQUEST_LANGUAGES } from '@/lib/requests';
 
 /**
  * "Request enrolment" form on a Verified clinic card.
@@ -24,6 +25,9 @@ export default function RequestForm({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [postalArea, setPostalArea] = useState('');
+  const [preferredLanguage, setPreferredLanguage] = useState('');
+  const [householdSize, setHouseholdSize] = useState('');
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState(''); // honeypot, humans never see it
   const [busy, setBusy] = useState(false);
@@ -48,7 +52,7 @@ export default function RequestForm({
       const res = await fetch('/api/requests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ clinicId: clinic.id, name, email, phone, consent, website }),
+        body: JSON.stringify({ clinicId: clinic.id, name, email, phone, postalArea, preferredLanguage, householdSize, consent, website }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
@@ -61,6 +65,9 @@ export default function RequestForm({
         setName('');
         setEmail('');
         setPhone('');
+        setPostalArea('');
+        setPreferredLanguage('');
+        setHouseholdSize('');
         setConsent(false);
       } else if (res.status === 503) {
         setMessage({
@@ -131,6 +138,55 @@ export default function RequestForm({
         onChange={(e) => setPhone(e.target.value)}
         autoComplete="tel"
       />
+      <label htmlFor={`${idPrefix}-postal`} className="fine-print">
+        Postal code area (first 3 characters, for example M8V)
+      </label>
+      <input
+        id={`${idPrefix}-postal`}
+        type="text"
+        required
+        maxLength={7}
+        placeholder="M8V"
+        value={postalArea}
+        onChange={(e) => setPostalArea(e.target.value)}
+        autoComplete="postal-code"
+      />
+      <label htmlFor={`${idPrefix}-language`} className="fine-print">
+        Preferred language
+      </label>
+      <select
+        id={`${idPrefix}-language`}
+        required
+        value={preferredLanguage}
+        onChange={(e) => setPreferredLanguage(e.target.value)}
+      >
+        <option value="" disabled>
+          Choose a language
+        </option>
+        {REQUEST_LANGUAGES.map((lang) => (
+          <option key={lang} value={lang}>
+            {lang}
+          </option>
+        ))}
+      </select>
+      <label htmlFor={`${idPrefix}-household`} className="fine-print">
+        Who is looking for a doctor?
+      </label>
+      <select
+        id={`${idPrefix}-household`}
+        required
+        value={householdSize}
+        onChange={(e) => setHouseholdSize(e.target.value)}
+      >
+        <option value="" disabled>
+          Choose one
+        </option>
+        {HOUSEHOLD_SIZES.map((size) => (
+          <option key={size} value={size}>
+            {size}
+          </option>
+        ))}
+      </select>
       {/* Honeypot: hidden from people, filled in by bots. */}
       <input
         type="text"
@@ -148,7 +204,7 @@ export default function RequestForm({
           onChange={(e) => setConsent(e.target.checked)}
         />
         <span>
-          Share my name and contact details with {clinic.name} so they can
+          Share my name, contact details, postal code area, preferred language and household size with {clinic.name} so they can
           contact me about becoming a patient. I understand the clinic
           reviews every request itself and sending one does not guarantee a
           doctor. Please do not include medical details.

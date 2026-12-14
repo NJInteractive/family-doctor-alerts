@@ -4,20 +4,29 @@ import {
   sendRequestConfirmationEmail,
   sendRequestNotificationEmail,
 } from '@/lib/mailer';
+import {
+  DECLINE_COOLDOWN_MONTHS,
+  HOUSEHOLD_SIZES,
+  REQUEST_LANGUAGES,
+} from '@/lib/requests';
 
 /**
  * POST /api/requests
- * Body: { clinicId, name, email, phone?, consent: true, website? }
+ * Body: { clinicId, name, email, phone?, postalArea, preferredLanguage,
+ *         householdSize, consent: true, website? }
  *
  * A patient asks a Verified clinic to consider them. Only Verified clinics
  * that are Accepting or on Waitlist take requests — unverified listings have
  * no clinic behind them to review anything, and a Paused clinic has said
  * not now. The patient consents to sharing their contact details with the
- * chosen clinic; no health information is collected and there is no
+ * chosen clinic. Structured context only (postal code area, language,
+ * household size): no health information is collected and there is no
  * free-text field to put any in.
  *
- * One request per (clinic, email): a repeat submission is answered as
+ * One live request per (clinic, email): a repeat submission is answered as
  * already-requested, not duplicated, so the clinic's numbers stay honest.
+ * The one exception is a decline older than the cooldown — circumstances
+ * and capacity change, so that patient may ask again and the row resets.
  * `website` is a honeypot field real patients never fill in.
  */
 export async function POST(req: Request) {
@@ -34,6 +43,9 @@ export async function POST(req: Request) {
     name?: unknown;
     email?: unknown;
     phone?: unknown;
+    postalArea?: unknown;
+    preferredLanguage?: unknown;
+    householdSize?: unknown;
     consent?: unknown;
     website?: unknown;
   };
@@ -52,12 +64,24 @@ export async function POST(req: Request) {
   const name = typeof body.name === 'string' ? body.name.trim() : '';
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+  // Only the postal code area (first 3 characters) is ever stored, even if
+  // the patient typed their full postal code.
+  const postalArea =
+    typeof body.postalArea === 'string'
+      ? body.postalArea.replace(/\s+/g, '').toUpperCase().slice(0, 3)
+      : '';
+  const preferredLanguage =
+    typeof body.preferredLanguage === 'string' ? body.preferredLanguage : '';
+  const householdSize = typeof body.householdSize === 'string' ? body.householdSize : '';
   if (
     !clinicId ||
     name.length < 2 ||
     name.length > 120 ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
     phone.length > 40 ||
+    !/^[A-Z]\d[A-Z]$/.test(postalArea) ||
+    !(REQUEST_LANGUAGES as readonly string[]).includes(preferredLanguage) ||
+    !(HOUSEHOLD_SIZES as readonly string[]).includes(householdSize) ||
     body.consent !== true
   ) {
     return NextResponse.json({ ok: false, error: 'invalid_body' }, { status: 400 });
@@ -79,21 +103,51 @@ export async function POST(req: Request) {
     );
   }
 
-  const { error: insertError } = await admin.from('patient_requests').insert({
-    clinic_id: clinicId,
+  const fields = {
     patient_name: name,
-    patient_email: email,
     patient_phone: phone || null,
+    postal_area: postalArea,
+    preferred_language: preferredLanguage,
+    household_size: householdSize,
     consent_given_at: new Date().toISOString(),
-  });
-  if (insertError) {
-    // Unique (clinic_id, patient_email): they already asked. Say so kindly
-    // instead of erroring, and do not count them twice.
-    if (insertError.code === '23505') {
+  };
+
+  const { data: existing, error: existingError } = await admin
+    .from('patient_requests')
+    .select('id, status, updated_at')
+    .eq('clinic_id', clinicId)
+    .eq('patient_email', email)
+    .maybeSingle();
+  if (existingError) {
+    console.error('[requests] existing lookup failed:', existingError.message);
+    return NextResponse.json({ ok: false, error: 'db_error' }, { status: 500 });
+  }
+
+  if (existing) {
+    const cooldownEnd = new Date(existing.updated_at);
+    cooldownEnd.setMonth(cooldownEnd.getMonth() + DECLINE_COOLDOWN_MONTHS);
+    const mayRetry = existing.status === 'declined' && new Date() >= cooldownEnd;
+    if (!mayRetry) {
       return NextResponse.json({ ok: true, alreadyRequested: true, clinicName: clinic.name });
     }
-    console.error('[requests] insert failed:', insertError.message);
-    return NextResponse.json({ ok: false, error: 'db_error' }, { status: 500 });
+    const { error: resetError } = await admin
+      .from('patient_requests')
+      .update({ ...fields, status: 'new', created_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+      .eq('id', existing.id);
+    if (resetError) {
+      console.error('[requests] cooldown reset failed:', resetError.message);
+      return NextResponse.json({ ok: false, error: 'db_error' }, { status: 500 });
+    }
+  } else {
+    const { error: insertError } = await admin.from('patient_requests').insert({
+      clinic_id: clinicId,
+      patient_email: email,
+      ...fields,
+    });
+    if (insertError) {
+      console.error('[requests] insert failed:', insertError.message);
+      return NextResponse.json({ ok: false, error: 'db_error' }, { status: 500 });
+    }
   }
 
   // Emails are best effort: the request is saved either way and shows in
@@ -107,6 +161,9 @@ export async function POST(req: Request) {
         patientName: name,
         patientEmail: email,
         patientPhone: phone || null,
+        postalArea,
+        preferredLanguage,
+        householdSize,
         portalUrl: `${siteUrl}/portal`,
       });
     }

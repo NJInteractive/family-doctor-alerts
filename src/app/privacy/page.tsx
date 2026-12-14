@@ -22,8 +22,10 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Patients, requests to join a clinic:</strong> if you use
-            the &quot;Request to join&quot; form on a Verified clinic, your
-            name, email address, and phone number if you choose to give one.
+            the &quot;Request enrolment&quot; form on a Verified clinic, your
+            name, email address, phone number if you choose to give one,
+            postal code area (first three characters only), preferred
+            language, and household size.
             We share those contact details with that one clinic, only because
             you ticked the consent box asking us to. The clinic uses them to
             contact you about becoming a patient. We never share them with
