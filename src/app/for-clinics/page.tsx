@@ -7,10 +7,29 @@ export const metadata: Metadata = {
     'List your clinic as a Verified Accepting Clinic: one flat monthly fee, full control of your Accepting / Waitlist / Paused status, 2 months free to start.',
 };
 
-export default function ForClinicsPage() {
+export default async function ForClinicsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ checkout?: string }>;
+}) {
+  const { checkout } = await searchParams;
+
   return (
     <section className="section">
       <div className="container">
+        {checkout === 'success' && (
+          <p className="checkout-banner checkout-success" role="status">
+            <strong>Checkout complete.</strong> Your 2-month free Verified
+            pilot is starting, and nothing was charged today. We will finish
+            setting up your listing and login with you directly.
+          </p>
+        )}
+        {checkout === 'cancelled' && (
+          <p className="checkout-banner checkout-cancelled" role="status">
+            <strong>Checkout cancelled.</strong> Nothing was charged and no
+            subscription was started. You can restart whenever you are ready.
+          </p>
+        )}
         <div className="prose">
           <h1>For clinics</h1>
           <p>

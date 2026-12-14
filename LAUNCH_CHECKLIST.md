@@ -37,7 +37,8 @@ launched until every item is checked.**
   snapshot payloads) and `STRIPE_WEBHOOK_SECRET` set; secret key set
   Dec 14, 2026. Live-mode copies of product, prices, webhook and keys
   still needed at launch.
-- [ ] Confirm the 60-day trial is applied (2 months free pilot).
+- [x] 60-day trial confirmed in test checkout Dec 14, 2026 ($0 due today,
+  $159/mo from day 61; webhook recorded the trialing subscription).
 - [ ] Set `contact_email` for every Verified clinic (patient-request notifications and the monthly numbers email go there).
 
 ## 5. Lawyer review — Angad sends it himself

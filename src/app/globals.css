@@ -236,6 +236,9 @@ a:hover { text-decoration: underline; }
 }
 .status-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .notice { background: var(--amber-bg); color: var(--amber-ink); border-radius: 12px; padding: 12px 14px; font-weight: 700; }
+.checkout-banner { border-radius: 12px; padding: 14px 16px; margin: 0 0 24px; max-width: 760px; }
+.checkout-success { background: var(--green-bg); color: var(--green-ink); }
+.checkout-cancelled { background: var(--amber-bg); color: var(--amber-ink); }
 .portal-wide { max-width: 760px; }
 .numbers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 14px 0; }
 .number-box { background: var(--mint); border-radius: 12px; padding: 14px; text-align: center; }
