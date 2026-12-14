@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
-import { queueAlertsForClinic } from '@/lib/alerts';
+import { processAlertQueue, queueAlertsForClinic } from '@/lib/alerts';
 import type { ClinicStatus } from '@/lib/clinics';
 
 /**
@@ -11,9 +11,12 @@ import type { ClinicStatus } from '@/lib/clinics';
  * the `clinic_admins` table. The session token comes in as
  * `Authorization: Bearer <access_token>` and is verified server-side.
  *
- * Flipping to Accepting queues one alert email per active subscriber of
- * that clinic (queued only — sent later by process-queue, and only once the
- * mailer is configured).
+ * Flipping INTO Accepting from another status queues one alert email per
+ * active subscriber of that clinic and sends immediately (best effort; the
+ * daily cron backstop retries anything left pending). Re-saving Accepting
+ * while already Accepting queues nothing, so subscribers never get a
+ * duplicate alert for the same opening. Until the mailer is configured the
+ * rows simply stay pending — nothing is sent, nothing is lost.
  */
 const VALID_STATUSES: ClinicStatus[] = ['accepting', 'waitlist', 'paused'];
 
@@ -66,6 +69,19 @@ export async function POST(req: Request) {
     );
   }
 
+  // Read the current status first: alerts queue only on the transition
+  // INTO Accepting, never on a re-save of Accepting.
+  const { data: current, error: currentError } = await admin
+    .from('clinics')
+    .select('status')
+    .eq('id', clinicId)
+    .maybeSingle();
+  if (currentError || !current) {
+    console.error('[portal] clinic lookup failed:', currentError?.message ?? 'no clinic row');
+    return NextResponse.json({ ok: false, error: 'db_error' }, { status: 500 });
+  }
+  const previousStatus = current.status as ClinicStatus;
+
   const { error: updateError } = await admin
     .from('clinics')
     .update({ status, updated_at: new Date().toISOString() })
@@ -76,9 +92,21 @@ export async function POST(req: Request) {
   }
 
   let queued = 0;
-  if (status === 'accepting') {
+  let sent = 0;
+  if (status === 'accepting' && previousStatus !== 'accepting') {
     queued = await queueAlertsForClinic(clinicId);
+    if (queued > 0) {
+      // Send now, not at the next cron run. Best effort: a send failure
+      // leaves rows pending/failed for the cron backstop and must not fail
+      // the clinic's status change, which has already saved.
+      try {
+        const result = await processAlertQueue();
+        sent = result.sent;
+      } catch (err) {
+        console.error('[portal] immediate alert send failed:', err);
+      }
+    }
   }
 
-  return NextResponse.json({ ok: true, clinicId, status, queued });
+  return NextResponse.json({ ok: true, clinicId, status, queued, sent });
 }

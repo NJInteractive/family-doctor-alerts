@@ -17,6 +17,7 @@
 
 import { randomBytes } from 'crypto';
 import { getSupabaseAdmin } from './supabase';
+import { isMailerConfigured, sendAlertEmail } from './mailer';
 
 export interface AlertSubscriptionInput {
   email: string;
@@ -121,4 +122,102 @@ export async function queueAlertsForClinic(clinicId: string): Promise<number> {
     return 0;
   }
   return rows.length;
+}
+
+export interface ProcessQueueResult {
+  ok: boolean;
+  sent: number;
+  failed: number;
+  pending: number;
+  note?: string;
+  error?: string;
+}
+
+/**
+ * Send pending alert emails, oldest first (max 50 per call).
+ *
+ * This is the single sending path, shared by:
+ *   - the portal status route, which calls it immediately after queueing so
+ *     an alert goes out when the clinic flips to Accepting, not whenever a
+ *     cron next runs (on Vercel Hobby a cron can only run once a day, which
+ *     would make "one email the moment a clinic starts accepting" false);
+ *   - POST/GET /api/alerts/process-queue, the cron backstop for anything
+ *     that failed or was queued while the mailer was unconfigured.
+ *
+ * If the mailer is not configured, nothing is sent and rows stay pending.
+ */
+export async function processAlertQueue(): Promise<ProcessQueueResult> {
+  const admin = getSupabaseAdmin();
+  if (!admin) {
+    return { ok: false, sent: 0, failed: 0, pending: 0, error: 'not_configured' };
+  }
+  if (!isMailerConfigured()) {
+    const { count } = await admin
+      .from('alert_queue')
+      .select('*', { count: 'exact', head: true })
+      .eq('status', 'pending');
+    return {
+      ok: true,
+      sent: 0,
+      failed: 0,
+      pending: count ?? 0,
+      note: 'Mailer is not configured — pending alerts were left queued, nothing was sent.',
+    };
+  }
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const { data: rows, error } = await admin
+    .from('alert_queue')
+    .select('id, subscription_id, clinic_id')
+    .eq('status', 'pending')
+    .order('created_at', { ascending: true })
+    .limit(50);
+
+  if (error || !rows) {
+    console.error('[alerts] queue read failed:', error?.message);
+    return { ok: false, sent: 0, failed: 0, pending: 0, error: 'db_error' };
+  }
+
+  let sent = 0;
+  let failed = 0;
+  for (const row of rows) {
+    const { data: sub } = await admin
+      .from('alert_subscriptions')
+      .select('email, unsubscribe_token, is_active')
+      .eq('id', row.subscription_id)
+      .single();
+    const { data: clinic } = await admin
+      .from('clinics')
+      .select('name, area')
+      .eq('id', row.clinic_id)
+      .single();
+
+    if (!sub || !sub.is_active || !clinic) {
+      await admin.from('alert_queue').update({ status: 'skipped' }).eq('id', row.id);
+      continue;
+    }
+
+    const result = await sendAlertEmail({
+      to: sub.email,
+      clinicName: clinic.name,
+      clinicArea: clinic.area,
+      unsubscribeUrl: `${siteUrl}/api/alerts/unsubscribe?token=${sub.unsubscribe_token}`,
+    });
+
+    if (result.sent) {
+      await admin
+        .from('alert_queue')
+        .update({ status: 'sent', sent_at: new Date().toISOString() })
+        .eq('id', row.id);
+      sent += 1;
+    } else {
+      await admin
+        .from('alert_queue')
+        .update({ status: 'failed', error: result.reason ?? 'send_failed' })
+        .eq('id', row.id);
+      failed += 1;
+    }
+  }
+
+  return { ok: true, sent, failed, pending: rows.length - sent - failed };
 }

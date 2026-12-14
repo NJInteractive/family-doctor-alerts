@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { subscribeToAlerts } from '@/lib/alerts';
 import { sendConfirmationEmail, isMailerConfigured } from '@/lib/mailer';
+import { getSupabaseAdmin } from '@/lib/supabase';
 
 /**
  * POST /api/alerts/subscribe
@@ -48,9 +49,18 @@ export async function POST(req: Request) {
   const unsubscribeUrl = `${siteUrl}/api/alerts/unsubscribe?token=${result.unsubscribeToken}`;
   let emailSent = false;
   if (isMailerConfigured()) {
+    // The confirmation names the clinic, never its database id.
+    let clinicName = 'clinics in your area';
+    if (clinicId) {
+      const admin = getSupabaseAdmin();
+      const { data: clinic } = admin
+        ? await admin.from('clinics').select('name').eq('id', clinicId).maybeSingle()
+        : { data: null };
+      if (clinic?.name) clinicName = clinic.name;
+    }
     const sent = await sendConfirmationEmail({
       to: email.trim().toLowerCase(),
-      clinicName: clinicId ?? 'clinics in your area',
+      clinicName,
       unsubscribeUrl,
     });
     emailSent = sent.sent;
