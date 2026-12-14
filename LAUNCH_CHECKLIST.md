@@ -1,102 +1,125 @@
 # Launch checklist — Family Doctor Alerts
 
-Target: launch at the start of January 2027. The codebase is built; these
-are the gates still open. **Do not charge any clinic or present the site as
-launched until every item is checked.**
+Target: launch at the start of January 2027. Updated Dec 14, 2026, after the
+backend was built and verified end to end. **Do not charge any clinic or
+present the site as launched until every open item below is checked.**
+Order agreed with Angad: backend first, domain connection last, so the idea
+is not discoverable before launch.
 
-## 1. Domain — buy it
-- [ ] Buy **familydoctoralerts.ca** (first choice; re-checked available via
-  CIRA RDAP on Dec 8, 2026 — re-check again at purchase time, domains move).
-- [ ] Optional: also buy **gtafamilydoctor.ca** (~$15/year) and redirect it
-  to the main site — it is the obvious local-search name.
-- [ ] Buy from **Cloudflare Registrar or Porkbun** (~$12–15/year, no upsell
-  games). Do **not** buy hosting from GoDaddy or build on Shopify for this
-  site (wrong tool / poor value — see the Nov 10 notes).
-- [ ] Point the domain at Vercel (add it in the Vercel project → Domains,
-  follow the DNS prompts) and set `NEXT_PUBLIC_SITE_URL` to
-  `https://familydoctoralerts.ca`.
+## Built and verified (Dec 14, 2026)
 
-## 2. Dedicated Gmail account — create it
-- [ ] Create the new Gmail account for Family Doctor Alerts only.
-- [ ] Turn on 2-Step Verification; create an App Password.
-- [ ] Fill in `GMAIL_SMTP_USER`, `GMAIL_SMTP_APP_PASSWORD`, `MAIL_FROM` in
-  Vercel env vars. Send a test alert to your own address before launch.
-- [ ] Keep this account's credentials out of chat, code, and the repo.
+- [x] Site live on Vercel at family-doctor-alerts.vercel.app (Hobby plan for
+  now): directory with status-first ordering (Accepting, Waitlist, status
+  not confirmed, Paused; distance breaks ties), clinic landing pages,
+  for-clinics page, clinic portal, privacy page.
+- [x] Distance search: clinics carry latitude/longitude at postal-code-area
+  (FSA) centroid level; the patient's first 3 postal characters resolve
+  against a bundled GeoNames dataset; straight-line distances labelled
+  approximate; downtown Toronto default labelled as such.
+- [x] 171 unverified GTA clinics loaded for testing from public sources, no
+  status claimed, never in alerts or patient requests, claim/correct/remove
+  path on each listing. Plus 8 sample clinics (to be deleted, see below).
+- [x] Email alerts verified end to end: confirmation names the clinic, flip
+  to Accepting sends exactly one alert, re-saving Accepting sends no
+  duplicate. Temporary sender is Angad's existing Gmail via an app password
+  he entered in Vercel himself; revoke it when Zoho takes over.
+- [x] Patient requests verified end to end: request enrolment form (name,
+  email, optional phone, postal area, language, household size, optional
+  doctor gender preference; express consent; no health info, no free text),
+  clinic portal inbox and monthly numbers, outcome emails on
+  Invited/Waitlisted/Declined, monthly numbers email on the 1st.
+- [x] Stripe test mode complete: Verified $159/mo early, $199/mo later,
+  60-day free trial, card collected up front, webhook records the trialing
+  subscription. Checkout success and cancelled banners, plus a dedicated
+  claim completion page.
+- [x] Claim flow verified end to end: claim your clinic, pay, pending
+  verification (hidden from the directory, no badge or login yet), owner
+  and clinic notification emails, Clinic Login separate for verified
+  clinics. Payment alone never verifies a clinic.
+- [x] Supabase connected (Canada Central); portal status toggle, requests,
+  claims and subscriptions all writing to it.
 
-## 3. Supabase project — create it
-- [ ] Create the project; run `supabase/schema.sql`, then `supabase/seed.sql`.
-- [ ] Add the three Supabase env vars to Vercel.
-- [ ] Confirm the site reads listings from the database (not the seed
-  fallback) before launch.
+## Gates still open
 
-## 4. Stripe account — create it
-- [x] Create the account; create product “Verified Clinic Listing” with
-  $159/mo (early) and $199/mo (regular) prices; price IDs in env vars
-  (sandbox, Dec 14, 2026).
-- [x] Webhook destination `/api/stripe/webhook` created (5 events,
-  snapshot payloads) and `STRIPE_WEBHOOK_SECRET` set; secret key set
-  Dec 14, 2026. Live-mode copies of product, prices, webhook and keys
-  still needed at launch.
-- [x] 60-day trial confirmed in test checkout Dec 14, 2026 ($0 due today,
-  $159/mo from day 61; webhook recorded the trialing subscription).
-- [ ] Set `contact_email` for every Verified clinic (patient-request notifications and the monthly numbers email go there).
-
-## 5. Lawyer review — Angad sends it himself
-- [ ] Angad sends the **hypothetical** lawyer brief
-  (`family-doctor-lawyer-brief-hypothetical.md`) to an Ontario health
-  lawyer himself. Big Hero does **not** contact any lawyer.
-- [ ] The brief covers: flat $159/$199 fee under O. Reg. 114/94 s.7 and
-  O. Reg. 856/93; Verified ranking (Featured is parked — the question is
-  deferred to a future phase); CASL/PHIPA wording.
+### 1. Lawyer review — Angad sends it himself
+- [ ] Angad reviews and sends the **hypothetical** lawyer brief
+  (`family-doctor-lawyer-brief-hypothetical.md`, updated Dec 14, 2026 to
+  describe the service as built) to an Ontario health lawyer himself.
+  Big Hero does **not** contact any lawyer.
+- [ ] Questions Q1 to Q7: flat fee steering/fee-sharing, Featured deferred,
+  alert CASL/PHIPA wording, unverified listings notice, patient contact
+  details, CASL footer mailing address, and claim-flow payment before
+  verification with trial auto-billing.
 - [ ] **Do not charge clinics or launch until the lawyer has reviewed it.**
-  The build is not legal clearance.
+  The build is not legal clearance. Holiday slowdown makes this the most
+  time-critical item.
 
-## 6. Pitch contact line — fill it in
-- [ ] The clinic pitch and pitch script still have a blank contact line
-  (name, email, phone, website/booking link). Fill it in — clinics need a
-  human to reply to.
+### 2. Zoho mailbox — replaces the temporary Gmail sender
+- [ ] Zoho Mail Lite mailbox on the domain ($12/yr per mailbox, flat
+  regardless of clinic count): domain verification, MX/SPF/DKIM records at
+  Porkbun, mailbox created, app-specific password.
+- [ ] Point the site mailer at Zoho (SMTP host change), send test
+  confirmation, alert and outcome emails, then revoke the personal-Gmail
+  app password.
+- [ ] Fill in privacy-page contact details and the CASL footer mailing
+  address once the lawyer answers Q6 and Angad chooses the address.
 
-## 7. Real clinic data — replace the samples
+### 3. Real clinic data — replace the samples and test rows
 - [ ] Confirm what the two interested walk-in clinics actually are: do they
   **roster patients** (Verified listing) or are they **walk-in-only**?
-  Walk-ins do not roster — they are listed separately on the real site.
-- [ ] Add each real clinic to the `clinics` table with its real details
-  (name, area, address, languages, status). Do not invent details.
-- [ ] Create each clinic's portal login (Supabase Auth user + `clinic_admins`
-  row) and walk them through setting their status.
-- [ ] Delete the 8 sample clinics (`delete from public.clinics where
-  is_sample = true;`) before launch, and remove the “sample” labelling
-  where it no longer applies.
+- [ ] Create portal logins and set contact_email, phone and next_steps for
+  every real Verified clinic; walk them through setting their status.
+- [ ] Delete the 8 sample clinics, the test clinic login link, the pending
+  Test Claim Clinic claim and test patient requests, and remove sample
+  labelling before launch.
+- [ ] Re-verify the 171 unverified rows against their source URLs before
+  publishing (some were verified from directory text after a rate limit),
+  and fix the 3 rows missing postal codes so every published clinic has
+  coordinates.
 
-## 8. Pre-launch checks
-- [x] Real distance lookup (done Dec 14, 2026): clinics carry
-  latitude/longitude; the patient's postal-code area (first 3 characters
-  only) resolves server-side against a bundled FSA-centroid dataset
-  (`/api/geocode`, GeoNames CC BY 4.0, no third-party call); distances are
-  straight-line and labelled approximate;
-  until a postal code resolves they are measured from downtown Toronto and
-  the page says so. Every real clinic row MUST have coordinates, or it only
-  appears under "Any distance". (Nominatim was tried first and does not
-  resolve Canadian FSA codes; the bundled dataset replaced it.)
-- [ ] Test the full patient flow end-to-end: search → alert signup →
-  confirmation email → unsubscribe link works.
-- [ ] Test the full clinic flow: portal login → status flip to Accepting →
-  queued alerts send → subscriber receives the email.
-- [ ] Test a Stripe checkout in test mode (trial, no charge) and confirm the
-  webhook records the subscription.
-- [ ] Check the site on a phone (light + dark mode) — the audience is
-  mostly on mobile.
-- [ ] Privacy policy contact details filled in (currently marked “to be
-  added once the launch mailbox is set up”).
-- [ ] Confirm the queue schedule is running (Vercel Cron every 15 minutes
-  with `ALERT_QUEUE_SECRET`, or `npm run process-queue` on a server).
+### 4. Stripe live mode — launch-time only
+- [ ] Activate the live account (legal name, date of birth, address, bank;
+  sole proprietor, no dedicated business name yet).
+- [ ] Copy product, $159/$199 prices and webhook to live mode, swap the
+  keys in Vercel, set the public business name/descriptor, update the
+  website URL to familydoctoralerts.ca.
+- [ ] One live-mode smoke check that checkout and webhook still agree,
+  without charging a real clinic before the lawyer clears it.
+
+### 5. Pitch materials
+- [ ] Fill in the pitch contact line (name, email, phone, website or
+  booking link) in the pitch document and pitch script.
+- [ ] Regenerate the presentation and pitch-script PDF, which still show
+  the old $109/$159 pricing and 90-day trial; both must carry $159/$199
+  and the 60-day (2 months free) trial, and the claim flow.
+
+### 6. Domain and hosting — last, at launch
+- [x] familydoctoralerts.ca bought on Porkbun; connection deliberately
+  held until launch.
+- [ ] Add the domain in Vercel, set DNS at Porkbun, set
+  NEXT_PUBLIC_SITE_URL to https://familydoctoralerts.ca, verify.
+- [ ] Upgrade Vercel Hobby to Pro ($20/mo) before commercial launch.
+- [ ] Optional later: gtafamilydoctor.ca redirect.
+
+### 7. Final pre-launch checks
+- [ ] Full patient flow on a phone, light and dark: search, alert signup,
+  confirmation, request enrolment, outcome email, unsubscribe.
+- [ ] Full clinic flow: claim, checkout, verification, login, status flip,
+  alert sends, request inbox, monthly numbers.
+- [ ] Confirm both crons are running: daily alert-queue backstop and the
+  monthly numbers email on the 1st.
 
 ## After launch
-- Onboard clinics manually at first; self-serve checkout opens once Stripe
-  is proven. Track: signups per clinic, alerts sent, unsubscribes, and
-  clinic status freshness (a clinic that never updates its status goes
-  stale — the pilot asks clinics to confirm weekly).
-- Feedback section (Angad, Dec 14, 2026, add later): anonymous, two
-  fields only — patient or clinic, and their suggestion. Store in a
-  feedback table and email the owner; honeypot for spam. No reply
-  possible by design.
+
+- Marketing at launch only: Facebook community groups and forums (not
+  Marketplace), admin permission first, no blasting. Launch post drafted;
+  read it back before reuse.
+- Track signups per clinic, alerts sent, unsubscribes, request outcomes
+  and clinic status freshness; a clinic that never updates its status
+  goes stale.
+- Parked until revenue or real traffic justifies them: anonymous feedback
+  section (patient or clinic, plus suggestion; Angad, Dec 14, 2026, side
+  burner so it does not collect fake suggestions now), clinic-pin map and
+  exact geocoding, live clinic wait times, Featured tier, doctor-gender
+  search filter (needs Verified clinics self-reporting which doctors are
+  accepting), 6-month re-request cooldown after a decline.

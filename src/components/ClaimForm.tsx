@@ -169,9 +169,13 @@ export default function ClaimForm({
         />
         <span>
           I work at this clinic and am authorized to claim its listing. I
-          understand the Verified pilot is free for 2 months, then $159/month,
-          and that my claim is verified before the Verified badge and clinic
-          login go live.
+          agree to the{' '}
+          <a href="/terms" target="_blank" rel="noreferrer">
+            clinic terms
+          </a>
+          . I understand the Verified pilot is free for 2 months, then
+          $159/month billed automatically until cancelled, and that my claim
+          is verified before the Verified badge and clinic login go live.
         </span>
       </label>
       {state === 'error' && (

@@ -109,6 +109,7 @@ export async function POST(req: Request) {
       contact_name: contactName,
       contact_email: contactEmail,
       contact_phone: contactPhone,
+      terms_accepted_at: new Date().toISOString(),
     })
     .select('id')
     .single();

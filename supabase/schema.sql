@@ -230,3 +230,6 @@ grant select, insert, update, delete on public.clinic_claims to service_role;
 -- clinic can consider when assigning, never a filter: listings are
 -- clinics, not individual doctors, and we hold no doctor-level data.
 alter table public.patient_requests add column if not exists doctor_preference text;
+
+-- Clickwrap record: when the claimant accepted the clinic terms.
+alter table public.clinic_claims add column if not exists terms_accepted_at timestamptz;

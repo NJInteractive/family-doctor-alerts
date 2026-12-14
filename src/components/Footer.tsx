@@ -8,6 +8,7 @@ export default function Footer() {
           <Link href="/how-it-works">How it works</Link>
           <Link href="/for-clinics">For clinics</Link>
           <Link href="/privacy">Privacy policy</Link>
+          <Link href="/terms">Terms of service</Link>
           <Link href="/portal">Clinic login</Link>
         </nav>
         <p>
