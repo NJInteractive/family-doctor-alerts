@@ -23,12 +23,62 @@ export interface Clinic {
   name: string;
   area: string; // neighbourhood / city
   addressLine: string; // street-level hint, e.g. "Lakeshore Blvd W"
-  distanceKm: number; // distance from the default search point (sample data)
+  latitude: number | null; // clinic location; null until geocoded
+  longitude: number | null;
   status: ClinicStatus;
   tier: ClinicTier;
   languages: string[];
   note: string;
   isSample: boolean;
+}
+
+/** A clinic with its distance from the patient's search point computed.
+ *  distanceKm is null when the clinic has no coordinates yet. */
+export interface ClinicWithDistance extends Clinic {
+  distanceKm: number | null;
+}
+
+export interface GeoPoint {
+  latitude: number;
+  longitude: number;
+}
+
+/** Distances are measured from here until the patient enters a postal code.
+ *  Union Station, downtown Toronto. The UI labels it as downtown Toronto so
+ *  the number is never presented as distance from the patient. */
+export const DEFAULT_SEARCH_POINT: GeoPoint = {
+  latitude: 43.6453,
+  longitude: -79.3806,
+};
+
+/** Straight-line distance in kilometres. Labelled approximate in the UI;
+ *  road distance will differ. */
+export function haversineKm(a: GeoPoint, b: GeoPoint): number {
+  const R = 6371;
+  const dLat = ((b.latitude - a.latitude) * Math.PI) / 180;
+  const dLng = ((b.longitude - a.longitude) * Math.PI) / 180;
+  const lat1 = (a.latitude * Math.PI) / 180;
+  const lat2 = (b.latitude * Math.PI) / 180;
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+export function withDistances(
+  clinics: Clinic[],
+  point: GeoPoint,
+): ClinicWithDistance[] {
+  return clinics.map((clinic) => ({
+    ...clinic,
+    distanceKm:
+      clinic.latitude !== null && clinic.longitude !== null
+        ? haversineKm(point, {
+            latitude: clinic.latitude,
+            longitude: clinic.longitude,
+          })
+        : null,
+  }));
 }
 
 /** Badge text shown on a clinic card. Never claims "accepting" unless the
@@ -70,25 +120,32 @@ const STATUS_ORDER: Record<ClinicStatus, number> = {
   paused: 3,
 };
 
-export function sortClinics(clinics: Clinic[]): Clinic[] {
+export function sortClinics(clinics: ClinicWithDistance[]): ClinicWithDistance[] {
   return [...clinics].sort(
     (a, b) =>
       STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
-      a.distanceKm - b.distanceKm,
+      (a.distanceKm ?? Number.POSITIVE_INFINITY) -
+        (b.distanceKm ?? Number.POSITIVE_INFINITY) ||
+      a.name.localeCompare(b.name),
   );
 }
 
 export function filterClinics(
-  clinics: Clinic[],
+  clinics: ClinicWithDistance[],
   opts: { status?: 'all' | 'accepting' | 'waitlist'; maxDistanceKm?: number; language?: string },
-): Clinic[] {
+): ClinicWithDistance[] {
   let out = clinics;
   if (opts.status && opts.status !== 'all') {
     out = out.filter((c) => c.status === opts.status);
   }
   const maxDistanceKm = opts.maxDistanceKm;
-  if (maxDistanceKm !== undefined) {
-    out = out.filter((c) => c.distanceKm <= maxDistanceKm);
+  if (maxDistanceKm !== undefined && maxDistanceKm < 100000) {
+    // A clinic with no coordinates cannot honestly be called "within X km",
+    // so it only appears under "Any distance". Real listings must carry
+    // coordinates before launch (see LAUNCH_CHECKLIST).
+    out = out.filter(
+      (c) => c.distanceKm !== null && c.distanceKm <= maxDistanceKm,
+    );
   }
   const language = opts.language;
   if (language && language !== 'any') {
@@ -110,7 +167,8 @@ export const SAMPLE_CLINICS: Clinic[] = [
     name: 'Lakeshore Family Health',
     area: 'Etobicoke',
     addressLine: 'Lakeshore Blvd W',
-    distanceKm: 2.1,
+    latitude: 43.598,
+    longitude: -79.555,
     status: 'accepting',
     tier: 'verified',
     languages: ['English', 'Hindi', 'Punjabi'],
@@ -122,7 +180,8 @@ export const SAMPLE_CLINICS: Clinic[] = [
     name: 'Queen West Medical',
     area: 'Toronto',
     addressLine: 'Queen St W',
-    distanceKm: 3.4,
+    latitude: 43.647,
+    longitude: -79.405,
     status: 'accepting',
     tier: 'verified',
     languages: ['English', 'Portuguese', 'Spanish'],
@@ -134,7 +193,8 @@ export const SAMPLE_CLINICS: Clinic[] = [
     name: 'Liberty Village Health',
     area: 'Toronto',
     addressLine: 'Liberty Village',
-    distanceKm: 4.1,
+    latitude: 43.637,
+    longitude: -79.423,
     status: 'paused',
     tier: 'verified',
     languages: ['English', 'French'],
@@ -146,7 +206,8 @@ export const SAMPLE_CLINICS: Clinic[] = [
     name: 'North York Family Practice',
     area: 'North York',
     addressLine: 'Yonge & Sheppard',
-    distanceKm: 5.8,
+    latitude: 43.761,
+    longitude: -79.411,
     status: 'accepting',
     tier: 'verified',
     languages: ['English', 'Mandarin'],
@@ -158,7 +219,8 @@ export const SAMPLE_CLINICS: Clinic[] = [
     name: 'Danforth Village Clinic',
     area: 'East York',
     addressLine: 'Danforth Ave',
-    distanceKm: 6.2,
+    latitude: 43.685,
+    longitude: -79.337,
     status: 'waitlist',
     tier: 'verified',
     languages: ['English', 'Greek'],
@@ -170,7 +232,8 @@ export const SAMPLE_CLINICS: Clinic[] = [
     name: 'Mississauga Central Family Doctors',
     area: 'Mississauga',
     addressLine: 'Hurontario St',
-    distanceKm: 9.5,
+    latitude: 43.593,
+    longitude: -79.644,
     status: 'unknown',
     tier: 'free',
     languages: ['English', 'Urdu', 'Arabic'],
@@ -182,7 +245,8 @@ export const SAMPLE_CLINICS: Clinic[] = [
     name: 'Scarborough Family Care',
     area: 'Scarborough',
     addressLine: 'Kennedy Rd',
-    distanceKm: 11.0,
+    latitude: 43.773,
+    longitude: -79.262,
     status: 'waitlist',
     tier: 'verified',
     languages: ['English', 'Tamil', 'Urdu'],
@@ -194,7 +258,8 @@ export const SAMPLE_CLINICS: Clinic[] = [
     name: 'Brampton Family Health Team',
     area: 'Brampton',
     addressLine: 'Queen St E',
-    distanceKm: 14.2,
+    latitude: 43.686,
+    longitude: -79.76,
     status: 'accepting',
     tier: 'verified',
     languages: ['English', 'Punjabi', 'Hindi'],

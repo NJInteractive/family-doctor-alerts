@@ -1,7 +1,7 @@
-import { badgeText, statusLabel, type Clinic } from '@/lib/clinics';
+import { badgeText, statusLabel, type ClinicWithDistance } from '@/lib/clinics';
 
 /** One clinic card. Status only — no numeric spots count is shown anywhere. */
-export default function ClinicCard({ clinic }: { clinic: Clinic }) {
+export default function ClinicCard({ clinic }: { clinic: ClinicWithDistance }) {
   const badgeClass =
     clinic.tier === 'verified' && clinic.status === 'accepting'
       ? 'badge-accepting'
@@ -16,7 +16,9 @@ export default function ClinicCard({ clinic }: { clinic: Clinic }) {
         <span className={`badge ${badgeClass}`}>{badgeText(clinic)}</span>
       </div>
       <p className="clinic-meta">
-        {clinic.area} · {clinic.addressLine} · {clinic.distanceKm.toFixed(1)} km away
+        {clinic.area} · {clinic.addressLine}
+        {clinic.distanceKm !== null &&
+          ` · ${clinic.distanceKm.toFixed(1)} km away`}
       </p>
       <p className={`status-line status-${clinic.status}`}>
         {statusLabel(clinic)}

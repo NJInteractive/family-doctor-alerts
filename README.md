@@ -57,7 +57,7 @@ Copy `.env.example` to `.env.local`. Every variable is documented there.
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key (server only, never in the browser) | API routes (subscriptions, queue, status changes) |
 | `GMAIL_SMTP_USER`, `GMAIL_SMTP_APP_PASSWORD`, `MAIL_FROM` | Dedicated Gmail account + app password + sender address | Sending any email |
 | `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe API keys | Checkout |
-| `STRIPE_PRICE_VERIFIED_EARLY`, `STRIPE_PRICE_VERIFIED_LATER` | Price IDs for $109/mo and $159/mo Verified | Checkout |
+| `STRIPE_PRICE_VERIFIED_EARLY`, `STRIPE_PRICE_VERIFIED_LATER` | Price IDs for $159/mo and $199/mo Verified | Checkout |
 | `STRIPE_WEBHOOK_SECRET` | Webhook signing secret (`whsec_…`) | Webhook verification |
 | `ALERT_QUEUE_SECRET` | Shared secret protecting `POST /api/alerts/process-queue` | Queue processing via cron |
 
@@ -67,7 +67,7 @@ Copy `.env.example` to `.env.local`. Every variable is documented there.
 |---|---|
 | `/` | Home / search — hero, postal-code + language search, clinic list (accepting first), alert signup band |
 | `/how-it-works` | Patient explanation, clinic-decides model, what we never hold |
-| `/for-clinics` | Pricing: Listed free, Verified $109/mo early / $159/mo later, 3 months free pilot |
+| `/for-clinics` | Pricing: Listed free, Verified $159/mo early / $199/mo later, 3 months free pilot |
 | `/portal` | Clinic login (Supabase Auth) + Accepting / Waitlist / Paused status control |
 | `/privacy` | Privacy policy — no OHIP, no health info, CASL consent + unsubscribe |
 | `/alerts/confirmed` | Alert signup confirmation landing page |
@@ -80,7 +80,7 @@ Copy `.env.example` to `.env.local`. Every variable is documented there.
 | `GET /api/alerts/unsubscribe?token=…` | One-tap unsubscribe, no login |
 | `POST /api/alerts/process-queue` | Sends pending queued alerts (max 50/call). Protected by `ALERT_QUEUE_SECRET` when set. Leaves rows pending when the mailer is not configured. |
 | `POST /api/portal/status` | Verifies the clinic login server-side, updates the clinic status, and queues alert emails when flipping to Accepting |
-| `POST /api/stripe/checkout` | Creates a Checkout Session: Verified subscription, 90-day free trial, then $109 or $159/mo |
+| `POST /api/stripe/checkout` | Creates a Checkout Session: Verified subscription, 90-day free trial, then $159 or $199/mo |
 | `POST /api/stripe/webhook` | Verifies the Stripe signature and records subscription state |
 
 Queue processing can also run from the command line: `npm run process-queue`
@@ -113,7 +113,7 @@ failed), `subscriptions` (Stripe state, written by the webhook).
 
 1. Create the Stripe account at https://dashboard.stripe.com.
 2. Create a product **“Verified”** with two recurring monthly prices:
-   **$109** (early-adopter) and **$159** (regular). Copy the price IDs into
+   **$159** (early-adopter) and **$199** (regular). Copy the price IDs into
    `STRIPE_PRICE_VERIFIED_EARLY` / `STRIPE_PRICE_VERIFIED_LATER`.
 3. Add the webhook endpoint `https://<your-domain>/api/stripe/webhook`,
    subscribe it to `checkout.session.completed`,
@@ -166,12 +166,16 @@ form validation + consent gating; clinic cards and badges.
 alert signups stored + queued; clinic portal login + status control;
 status flips queue alert emails.
 
-**Working once the Gmail account exists:** confirmation emails; queued alert
-emails actually sent; unsubscribe links work end-to-end.
+**Working (verified Dec 14, 2026):** confirmation emails naming the clinic;
+alert emails sent immediately when a clinic flips to Accepting, no
+duplicates on re-save; unsubscribe links. Sender is temporarily Angad's
+Gmail via app password; Zoho mailbox on the domain replaces it pre-launch.
 
 **Working once Stripe is configured:** Verified checkout (90-day trial,
-then $109/$159 per location); webhook records subscription state.
+then $159/$199 per location); webhook records subscription state.
 
 **Deliberately not built:** self-serve clinic signup (onboarding is manual
-for now); real distance lookup from postal codes (seed distances are sample
-data — see LAUNCH_CHECKLIST.md); SMS alerts (email only at launch).
+for now); SMS alerts (email only at launch). Distance search is real:
+clinic coordinates in the database, patient postal-code area geocoded via
+`/api/geocode` (OpenStreetMap Nominatim, cached), straight-line kilometres
+labelled approximate.

@@ -44,7 +44,7 @@ export default function AlertSignup({
         const clinic = clinics.find((c) => c.id === clinicId);
         setMessage({
           kind: 'ok',
-          text: `You're on the list${clinic ? ` for ${clinic.name}` : ''}, in the live version, your confirmation email would be on its way.`,
+          text: `You're on the list${clinic ? ` for ${clinic.name}` : ''}. Your confirmation email is on its way.`,
         });
         setEmail('');
       } else if (res.status === 503) {
@@ -114,10 +114,6 @@ export default function AlertSignup({
         {busy ? 'Saving…' : 'Alert me'}
       </button>
       {message && <p className={`form-msg ${message.kind}`}>{message.text}</p>}
-      <p className="fine-print">
-        Prototype demo. Submitting shows the confirmation state only; no email
-        is collected or sent until the alert service is connected.
-      </p>
     </form>
   );
 }

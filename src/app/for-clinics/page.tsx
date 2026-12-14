@@ -44,11 +44,11 @@ export default function ForClinicsPage() {
           <div className="plan featured">
             <h3>Verified</h3>
             <p className="price">
-              $109<small> /month</small>
+              $159<small> /month</small>
             </p>
             <p>
               Early-adopter rate, locked for early clinics. Later, new clinics
-              join at $159/month. Per location. Flat monthly fee, never
+              join at $199/month. Per location. Flat monthly fee, never
               per patient.
             </p>
             <ul>
@@ -70,7 +70,7 @@ export default function ForClinicsPage() {
           <p>
             Start with 3 months free Verified. Keep your status current
             (weekly is enough) and patients will find you. After the pilot,
-            billing starts at the early-adopter rate of $109/month, per
+            billing starts at the early-adopter rate of $159/month, per
             location. Cancel anytime. There is no per-patient fee, ever.
           </p>
           <p>

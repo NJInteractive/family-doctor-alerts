@@ -1,36 +1,82 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { allLanguages, filterClinics, type Clinic } from '@/lib/clinics';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  allLanguages,
+  filterClinics,
+  withDistances,
+  DEFAULT_SEARCH_POINT,
+  type Clinic,
+  type GeoPoint,
+} from '@/lib/clinics';
 import ClinicCard from './ClinicCard';
 
 /**
- * Search + clinic list (client-side filtering over the listings the server
- * provides). Search by postal code (first 3 characters, the forward sortation
- * area — we never ask for a full address) and by language, plus distance and
- * status filters. Accepting-first ordering is applied by filterClinics.
- *
- * Distance is sample data in the prototype: the seed clinics carry a fixed
- * distance from the default search point. Real distance lookup (geocoding the
- * patient's postal code against clinic addresses) is a launch task — see
- * README "Before launch".
+ * Search + clinic list. The patient enters a postal code; only its first
+ * three characters (the forward sortation area) leave the browser, resolved
+ * to a point by /api/geocode. Distances are straight-line kilometres from
+ * that point, labelled approximate. Until a postal code resolves, distances
+ * are measured from downtown Toronto and the result line says so.
+ * Accepting-first ordering is applied by filterClinics.
  */
 export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
   const [postalCode, setPostalCode] = useState('');
   const [language, setLanguage] = useState('any');
-  const [maxDistance, setMaxDistance] = useState(25);
+  const [maxDistance, setMaxDistance] = useState(50);
   const [statusFilter, setStatusFilter] = useState<'all' | 'accepting' | 'waitlist'>('all');
+  const [searchPoint, setSearchPoint] = useState<GeoPoint>(DEFAULT_SEARCH_POINT);
+  const [pointLabel, setPointLabel] = useState('downtown Toronto');
+  const [geocodeNote, setGeocodeNote] = useState<string | null>(null);
 
   const languages = useMemo(() => allLanguages(clinics), [clinics]);
 
+  useEffect(() => {
+    const fsa = postalCode.replace(/\s/g, '').slice(0, 3).toUpperCase();
+    if (!/^[A-Z]\d[A-Z]$/.test(fsa)) {
+      setSearchPoint(DEFAULT_SEARCH_POINT);
+      setPointLabel('downtown Toronto');
+      setGeocodeNote(null);
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/geocode?fsa=${encodeURIComponent(fsa)}`);
+        if (cancelled) return;
+        if (!res.ok) throw new Error('geocode failed');
+        const data = (await res.json()) as {
+          latitude: number;
+          longitude: number;
+        };
+        setSearchPoint({
+          latitude: data.latitude,
+          longitude: data.longitude,
+        });
+        setPointLabel(fsa);
+        setGeocodeNote(null);
+      } catch {
+        if (cancelled) return;
+        setSearchPoint(DEFAULT_SEARCH_POINT);
+        setPointLabel('downtown Toronto');
+        setGeocodeNote(
+          `We could not find the ${fsa} area, so distances are measured from downtown Toronto.`,
+        );
+      }
+    }, 500);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [postalCode]);
+
   const results = useMemo(
     () =>
-      filterClinics(clinics, {
+      filterClinics(withDistances(clinics, searchPoint), {
         status: statusFilter,
         maxDistanceKm: maxDistance,
         language,
       }),
-    [clinics, statusFilter, maxDistance, language],
+    [clinics, searchPoint, statusFilter, maxDistance, language],
   );
 
   return (
@@ -108,15 +154,17 @@ export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
 
       <p className="result-count">
         {results.length} clinic{results.length === 1 ? '' : 's'} within{' '}
-        {maxDistance >= 100000 ? 'any distance' : `${maxDistance} km`}
-        {postalCode ? ` of ${postalCode.trim()}` : ''}
+        {maxDistance >= 100000 ? 'any distance' : `${maxDistance} km`} of{' '}
+        {pointLabel}. Distances are approximate, straight-line.
       </p>
+      {geocodeNote && <p className="sample-note">{geocodeNote}</p>}
 
-      <p className="sample-note">
-        Sample clinics and distances for design comparison only, not real
-        listings. Real clinic data replaces these rows in the database before
-        launch.
-      </p>
+      {clinics.some((c) => c.isSample) && (
+        <p className="sample-note">
+          Sample clinics for design comparison only, not real listings. Real
+          clinic data replaces these rows in the database before launch.
+        </p>
+      )}
 
       <div className="clinic-list">
         {results.length === 0 && (

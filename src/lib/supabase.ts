@@ -58,7 +58,8 @@ interface ClinicRow {
   name: string;
   area: string;
   address_line: string;
-  distance_km: number;
+  latitude: number | null;
+  longitude: number | null;
   status: Clinic['status'];
   tier: Clinic['tier'];
   languages: string[];
@@ -72,7 +73,8 @@ function rowToClinic(row: ClinicRow): Clinic {
     name: row.name,
     area: row.area,
     addressLine: row.address_line,
-    distanceKm: row.distance_km,
+    latitude: row.latitude ?? null,
+    longitude: row.longitude ?? null,
     status: row.status,
     tier: row.tier,
     languages: row.languages ?? [],

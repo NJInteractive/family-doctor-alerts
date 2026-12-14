@@ -37,7 +37,7 @@ export default function PrivacyPage() {
 
         <h2>Why we hold your email</h2>
         <p>
-          Only to send the alert you asked for: one email when a clinic in
+          Only to send the alert you asked for: an email when a clinic in
           your area starts accepting new patients, plus a confirmation email
           when you sign up. No newsletters, no marketing, no sale or sharing
           of your email address with anyone. We do not share your email with

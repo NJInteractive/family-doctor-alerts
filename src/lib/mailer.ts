@@ -1,19 +1,13 @@
 // Email sending for Family Doctor Alerts.
 //
-// Sends through the DEDICATED Family Doctor Alerts Gmail account via SMTP
-// (smtp.gmail.com). That account does NOT exist yet — Angad is creating it.
-// Until GMAIL_SMTP_USER / GMAIL_SMTP_APP_PASSWORD / MAIL_FROM are set, every
-// send is refused honestly (nothing is sent, nothing is faked) and alert
-// emails stay queued in the database (see lib/alerts.ts).
-//
-// Setup for the dedicated account (do this in the account itself, not here):
-//   1. Create the Gmail account (e.g. familydoctoralerts@gmail.com).
-//   2. Turn on 2-Step Verification.
-//   3. Create an App Password: Google Account > Security > App passwords.
-//   4. Put the address in GMAIL_SMTP_USER and MAIL_FROM, the 16-character
-//      app password in GMAIL_SMTP_APP_PASSWORD.
-// DO NOT use a personal Gmail account here. Do NOT send real email from
-// this task — the mailer is only wired up, never invoked, until configured.
+// Sends via SMTP (smtp.gmail.com) using the account in GMAIL_SMTP_USER with
+// an App Password. As of Dec 14, 2026 that is Angad's existing Gmail
+// (angad0908@gmail.com) as a temporary test sender; the planned pre-launch
+// switch is a Zoho mailbox on @familydoctoralerts.ca, which also means
+// changing the SMTP host below. Until GMAIL_SMTP_USER /
+// GMAIL_SMTP_APP_PASSWORD / MAIL_FROM are set, every send is refused
+// honestly (nothing is sent, nothing is faked) and alert emails stay
+// queued in the database (see lib/alerts.ts).
 
 import nodemailer from 'nodemailer';
 
@@ -108,19 +102,24 @@ export async function sendConfirmationEmail(input: {
   const text = [
     `You're on the list for ${input.clinicName}.`,
     '',
-    "We'll send you one email when that clinic starts accepting new patients.",
+    "We'll send you an email when that clinic starts accepting new patients.",
     'No newsletters, no spam. Unsubscribe in one tap, any time.',
     '',
     `Unsubscribe: ${input.unsubscribeUrl}`,
     '',
     'Family Doctor Alerts',
   ].join('\n');
+  const html = `<p>You're on the list for <strong>${escapeHtml(input.clinicName)}</strong>.</p>
+<p>We'll send you an email when that clinic starts accepting new patients. No newsletters, no spam.</p>
+<p><a href="${escapeHtml(input.unsubscribeUrl)}">Unsubscribe from these alerts</a> (one tap, no login).</p>
+<p>Family Doctor Alerts</p>`;
   try {
     await t.sendMail({
       from: process.env.MAIL_FROM,
       to: input.to,
       subject,
       text,
+      html,
     });
     return { sent: true };
   } catch (err) {

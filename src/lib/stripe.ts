@@ -1,8 +1,8 @@
 // Stripe integration skeleton for Family Doctor Alerts.
 //
 // Verified subscriptions ONLY — one tier, flat monthly fee, never per patient:
-//   - Early-adopter rate: $109/month (locked for early clinics)
-//   - Regular rate:       $159/month (for clinics joining later)
+//   - Early-adopter rate: $159/month (locked for early clinics)
+//   - Regular rate:       $199/month (for clinics joining later)
 //   - 3 months free Verified pilot: Stripe trial, 90 days, then billing starts.
 // Featured does NOT exist (parked Dec 3, 2026 — it returns only if directory
 // density ever justifies paying for top placement).
@@ -11,7 +11,7 @@
 // Setup (see README "Stripe setup"):
 //   1. Create the Stripe account.
 //   2. Create a product "Verified" with two recurring monthly prices:
-//      $109 and $159. Copy the price IDs into STRIPE_PRICE_VERIFIED_EARLY
+//      $159 and $199. Copy the price IDs into STRIPE_PRICE_VERIFIED_EARLY
 //      and STRIPE_PRICE_VERIFIED_LATER.
 //   3. Add the webhook endpoint /api/stripe/webhook in the Dashboard and
 //      copy the signing secret into STRIPE_WEBHOOK_SECRET.
@@ -57,6 +57,6 @@ export const VERIFIED_TRIAL_DAYS = 90;
 /** Flat monthly fee in cents, for display only — Stripe is the source of
  *  truth for the actual charge (the price IDs above). */
 export const VERIFIED_PRICES = {
-  early: { cadPerMonth: 109, label: '$109/month' },
-  later: { cadPerMonth: 159, label: '$159/month' },
+  early: { cadPerMonth: 159, label: '$159/month' },
+  later: { cadPerMonth: 199, label: '$199/month' },
 } as const;

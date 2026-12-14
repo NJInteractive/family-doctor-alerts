@@ -30,8 +30,8 @@ launched until every item is checked.**
   fallback) before launch.
 
 ## 4. Stripe account — create it
-- [ ] Create the account; create product “Verified” with $109/mo (early)
-  and $159/mo (regular) prices; paste the price IDs into env vars.
+- [ ] Create the account; create product “Verified” with $159/mo (early)
+  and $199/mo (regular) prices; paste the price IDs into env vars.
 - [ ] Add the webhook endpoint `/api/stripe/webhook` and set
   `STRIPE_WEBHOOK_SECRET`. Run a test checkout in test mode first.
 - [ ] Confirm the 90-day trial is applied (3 months free pilot).
@@ -40,7 +40,7 @@ launched until every item is checked.**
 - [ ] Angad sends the **hypothetical** lawyer brief
   (`family-doctor-lawyer-brief-hypothetical.md`) to an Ontario health
   lawyer himself. Big Hero does **not** contact any lawyer.
-- [ ] The brief covers: flat $109/$159 fee under O. Reg. 114/94 s.7 and
+- [ ] The brief covers: flat $159/$199 fee under O. Reg. 114/94 s.7 and
   O. Reg. 856/93; Verified ranking (Featured is parked — the question is
   deferred to a future phase); CASL/PHIPA wording.
 - [ ] **Do not charge clinics or launch until the lawyer has reviewed it.**
@@ -64,9 +64,14 @@ launched until every item is checked.**
   where it no longer applies.
 
 ## 8. Pre-launch checks
-- [ ] Real distance lookup: the seed clinics carry fixed sample distances.
-  Before launch, geocode clinic addresses and compute distance from the
-  patient's postal code (or label distances as approximate until then).
+- [x] Real distance lookup (done Dec 14, 2026): clinics carry
+  latitude/longitude; the patient's postal-code area (first 3 characters
+  only) is geocoded server-side via OpenStreetMap Nominatim with caching
+  (`/api/geocode`); distances are straight-line and labelled approximate;
+  until a postal code resolves they are measured from downtown Toronto and
+  the page says so. Every real clinic row MUST have coordinates, or it only
+  appears under "Any distance". If search traffic outgrows Nominatim's free
+  usage policy, move to a paid geocoder or a bundled FSA-centroid dataset.
 - [ ] Test the full patient flow end-to-end: search → alert signup →
   confirmation email → unsubscribe link works.
 - [ ] Test the full clinic flow: portal login → status flip to Accepting →

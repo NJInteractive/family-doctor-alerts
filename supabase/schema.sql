@@ -15,6 +15,12 @@ create table if not exists public.clinics (
   name text not null,
   area text not null,
   address_line text not null default '',
+  postal_code text not null default '',
+  latitude double precision,
+  longitude double precision,
+  -- Legacy sample distance; real distances are computed from latitude /
+  -- longitude against the patient's postal-code area. Kept so older rows
+  -- and seeds do not break; not read by the site.
   distance_km numeric not null default 0,
   status text not null default 'unknown'
     check (status in ('accepting', 'waitlist', 'paused', 'unknown')),
