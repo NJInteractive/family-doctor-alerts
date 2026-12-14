@@ -60,7 +60,7 @@ export default function RequestForm({
           kind: 'ok',
           text: data.alreadyRequested
             ? `You have already asked ${clinic.name} to consider you. The clinic has your details.`
-            : `Your request has been sent to ${clinic.name}. The clinic reviews every request itself and will contact you if they can take you on.`,
+            : `Your request has been sent to ${clinic.name}. The clinic reviews every request itself. We will email you as soon as the clinic responds.`,
         });
         setName('');
         setEmail('');
