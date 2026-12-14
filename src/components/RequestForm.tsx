@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { Clinic } from '@/lib/clinics';
 
 /**
- * "Request to join" form on a Verified clinic card.
+ * "Request enrolment" form on a Verified clinic card.
  *
  * The patient shares contact details (name, email, optional phone) with the
  * chosen clinic, on express consent. No health information is asked for and
@@ -13,8 +13,14 @@ import type { Clinic } from '@/lib/clinics';
  * request never guarantees a doctor. Only Verified clinics that are
  * Accepting or on Waitlist show this form (enforced again server-side).
  */
-export default function RequestForm({ clinic }: { clinic: Clinic }) {
-  const [open, setOpen] = useState(false);
+export default function RequestForm({
+  clinic,
+  defaultOpen = false,
+}: {
+  clinic: Clinic;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -83,7 +89,7 @@ export default function RequestForm({ clinic }: { clinic: Clinic }) {
     return (
       <div className="request-cta">
         <button type="button" className="btn btn-teal" onClick={() => setOpen(true)}>
-          Request to join
+          Request enrolment
         </button>
       </div>
     );
