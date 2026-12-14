@@ -410,6 +410,9 @@ export default function PortalPage() {
                               r.postalArea ? `Postal area ${r.postalArea}` : null,
                               r.preferredLanguage,
                               r.householdSize,
+                              r.doctorPreference && r.doctorPreference !== 'No preference'
+                                ? r.doctorPreference
+                                : null,
                             ]
                               .filter(Boolean)
                               .join(' · ')}

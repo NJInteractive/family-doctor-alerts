@@ -224,3 +224,9 @@ create table if not exists public.clinic_claims (
 
 alter table public.clinic_claims enable row level security;
 -- No public policies: service role only, like patient_requests.
+grant select, insert, update, delete on public.clinic_claims to service_role;
+
+-- Optional doctor gender preference on a patient request. A preference the
+-- clinic can consider when assigning, never a filter: listings are
+-- clinics, not individual doctors, and we hold no doctor-level data.
+alter table public.patient_requests add column if not exists doctor_preference text;

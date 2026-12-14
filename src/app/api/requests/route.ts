@@ -6,6 +6,7 @@ import {
 } from '@/lib/mailer';
 import {
   DECLINE_COOLDOWN_MONTHS,
+  DOCTOR_PREFERENCES,
   HOUSEHOLD_SIZES,
   REQUEST_LANGUAGES,
 } from '@/lib/requests';
@@ -46,6 +47,7 @@ export async function POST(req: Request) {
     postalArea?: unknown;
     preferredLanguage?: unknown;
     householdSize?: unknown;
+    doctorPreference?: unknown;
     consent?: unknown;
     website?: unknown;
   };
@@ -73,6 +75,10 @@ export async function POST(req: Request) {
   const preferredLanguage =
     typeof body.preferredLanguage === 'string' ? body.preferredLanguage : '';
   const householdSize = typeof body.householdSize === 'string' ? body.householdSize : '';
+  const doctorPreference =
+    typeof body.doctorPreference === 'string' && body.doctorPreference
+      ? body.doctorPreference
+      : 'No preference';
   if (
     !clinicId ||
     name.length < 2 ||
@@ -82,6 +88,7 @@ export async function POST(req: Request) {
     !/^[A-Z]\d[A-Z]$/.test(postalArea) ||
     !(REQUEST_LANGUAGES as readonly string[]).includes(preferredLanguage) ||
     !(HOUSEHOLD_SIZES as readonly string[]).includes(householdSize) ||
+    !(DOCTOR_PREFERENCES as readonly string[]).includes(doctorPreference) ||
     body.consent !== true
   ) {
     return NextResponse.json({ ok: false, error: 'invalid_body' }, { status: 400 });
@@ -109,6 +116,7 @@ export async function POST(req: Request) {
     postal_area: postalArea,
     preferred_language: preferredLanguage,
     household_size: householdSize,
+    doctor_preference: doctorPreference,
     consent_given_at: new Date().toISOString(),
   };
 
@@ -164,6 +172,7 @@ export async function POST(req: Request) {
         postalArea,
         preferredLanguage,
         householdSize,
+        doctorPreference,
         portalUrl: `${siteUrl}/portal`,
       });
     }

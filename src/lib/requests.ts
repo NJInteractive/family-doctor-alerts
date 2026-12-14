@@ -34,6 +34,8 @@ export const REQUEST_LANGUAGES = [
 
 export const HOUSEHOLD_SIZES = ['Just me', '2 people', '3 or more people'] as const;
 
+export const DOCTOR_PREFERENCES = ['No preference', 'Female doctor', 'Male doctor'] as const;
+
 /** A declined patient may request again after this long. Circumstances and
  *  clinic capacity both change; a permanent block helps nobody. */
 export const DECLINE_COOLDOWN_MONTHS = 6;
@@ -47,6 +49,7 @@ export interface PatientRequest {
   postalArea: string | null;
   preferredLanguage: string | null;
   householdSize: string | null;
+  doctorPreference: string | null;
   status: PatientRequestStatus;
   createdAt: string;
 }

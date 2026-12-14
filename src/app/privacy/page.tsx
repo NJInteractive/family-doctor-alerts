@@ -25,7 +25,7 @@ export default function PrivacyPage() {
             the &quot;Request enrolment&quot; form on a Verified clinic, your
             name, email address, phone number if you choose to give one,
             postal code area (first three characters only), preferred
-            language, and household size.
+            language, household size, and doctor preference if you give one.
             We share those contact details with that one clinic, only because
             you ticked the consent box asking us to. The clinic uses them to
             contact you about becoming a patient. We never share them with
