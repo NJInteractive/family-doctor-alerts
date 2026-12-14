@@ -68,6 +68,16 @@ export default function PrivacyPage() {
           own device. No tracking cookies are used at launch.
         </p>
 
+        <h2>Distance search</h2>
+        <p>
+          When you search by postal code, only the first three characters
+          (your postal code area) are used, and the lookup happens on our own
+          server against a bundled dataset. Your postal code is never sent
+          to a third party and is not stored. Postal code area locations are
+          from GeoNames, used under the Creative Commons Attribution 4.0
+          licence.
+        </p>
+
         <h2>Questions</h2>
         <p>
           Contact details for privacy questions will be listed here once the

@@ -177,5 +177,7 @@ then $159/$199 per location); webhook records subscription state.
 **Deliberately not built:** self-serve clinic signup (onboarding is manual
 for now); SMS alerts (email only at launch). Distance search is real:
 clinic coordinates in the database, patient postal-code area geocoded via
-`/api/geocode` (OpenStreetMap Nominatim, cached), straight-line kilometres
+`/api/geocode` against a bundled FSA-centroid dataset (GeoNames, CC BY
+4.0; no third-party call, postal code never leaves our server),
+straight-line kilometres
 labelled approximate.

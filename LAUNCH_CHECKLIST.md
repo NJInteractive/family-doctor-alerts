@@ -66,12 +66,13 @@ launched until every item is checked.**
 ## 8. Pre-launch checks
 - [x] Real distance lookup (done Dec 14, 2026): clinics carry
   latitude/longitude; the patient's postal-code area (first 3 characters
-  only) is geocoded server-side via OpenStreetMap Nominatim with caching
-  (`/api/geocode`); distances are straight-line and labelled approximate;
+  only) resolves server-side against a bundled FSA-centroid dataset
+  (`/api/geocode`, GeoNames CC BY 4.0, no third-party call); distances are
+  straight-line and labelled approximate;
   until a postal code resolves they are measured from downtown Toronto and
   the page says so. Every real clinic row MUST have coordinates, or it only
-  appears under "Any distance". If search traffic outgrows Nominatim's free
-  usage policy, move to a paid geocoder or a bundled FSA-centroid dataset.
+  appears under "Any distance". (Nominatim was tried first and does not
+  resolve Canadian FSA codes; the bundled dataset replaced it.)
 - [ ] Test the full patient flow end-to-end: search → alert signup →
   confirmation email → unsubscribe link works.
 - [ ] Test the full clinic flow: portal login → status flip to Accepting →
