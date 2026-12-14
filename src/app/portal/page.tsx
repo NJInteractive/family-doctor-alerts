@@ -358,7 +358,7 @@ export default function PortalPage() {
                   Marking a request Invited, Waitlisted or Declined emails
                   the patient the outcome right away. On an invite, the
                   email includes your phone number and next steps below,
-                  and replies go to your clinic.
+                  so the patient contacts your clinic directly.
                 </p>
                 <label className="fine-print" htmlFor="clinic-phone">Clinic phone</label>
                 <input

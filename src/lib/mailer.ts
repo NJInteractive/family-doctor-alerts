@@ -253,9 +253,9 @@ export async function sendMonthlyReportEmail(input: {
 
 /** Outcome email to a patient when the clinic invites, waitlists or
  *  declines their request. Sent by us the moment the clinic marks the
- *  outcome in the portal, so the patient never sits in silence. Replies go
- *  to the clinic (replyTo), not to us: from here the relationship is
- *  between patient and clinic. */
+ *  outcome in the portal, so the patient never sits in silence. The invite
+ *  tells the patient to contact the clinic directly (phone + next steps);
+ *  it does not invite email replies, which the clinic may never see. */
 export async function sendRequestOutcomeEmail(input: {
   to: string;
   clinicName: string;
@@ -263,7 +263,6 @@ export async function sendRequestOutcomeEmail(input: {
   clinicAddress: string;
   clinicPhone: string | null;
   nextSteps: string | null;
-  replyTo: string | null;
   outcome: 'invited' | 'waitlisted' | 'declined';
 }): Promise<SendResult> {
   const t = getTransporter();
@@ -272,51 +271,40 @@ export async function sendRequestOutcomeEmail(input: {
   }
   const clinicLine = `${input.clinicName} (${input.clinicArea})`;
   let subject: string;
-  let bodyLines: string[];
+  let paragraphs: string[];
   if (input.outcome === 'invited') {
     subject = `${input.clinicName} would like to invite you | Family Doctor Alerts`;
-    bodyLines = [
+    paragraphs = [
       `Good news. ${clinicLine} reviewed your request and would like to invite you to enrol as a patient.`,
-      '',
       ...(input.nextSteps
-        ? ['Next steps from the clinic:', input.nextSteps, '']
-        : ['The clinic will contact you directly with next steps.', '']),
-      `Clinic address: ${input.clinicAddress}`,
-      ...(input.clinicPhone ? [`Clinic phone: ${input.clinicPhone}`] : []),
-      '',
-      'You can reply to this email and it will go to the clinic.',
+        ? [`Next steps from the clinic: ${input.nextSteps}`]
+        : ['The clinic will contact you directly with next steps.']),
+      `Clinic address: ${input.clinicAddress}${
+        input.clinicPhone ? `. Clinic phone: ${input.clinicPhone}` : ''
+      }`,
     ];
   } else if (input.outcome === 'waitlisted') {
     subject = `Your request to ${input.clinicName} | Family Doctor Alerts`;
-    bodyLines = [
+    paragraphs = [
       `${clinicLine} reviewed your request and has placed you on their waitlist.`,
-      '',
-      'If a spot opens, the clinic will contact you directly. There is',
-      'nothing you need to do, and you are free to keep looking at other',
-      'clinics in the meantime.',
+      'If a spot opens, the clinic will contact you directly. There is nothing you need to do, and you are free to keep looking at other clinics in the meantime.',
     ];
   } else {
     subject = `Your request to ${input.clinicName} | Family Doctor Alerts`;
-    bodyLines = [
-      `${clinicLine} reviewed your request and cannot take you on right now.`,
-      'Clinics decide based on their scope and capacity, and this is not a',
-      'reflection on you.',
-      '',
-      'You can keep searching for clinics accepting new patients, and sign',
-      'up for an alert so we email you when a clinic near you starts',
-      'accepting.',
+    paragraphs = [
+      `${clinicLine} reviewed your request and cannot take you on right now. Clinics decide based on their scope and capacity, and this is not a reflection on you.`,
+      'You can keep searching for clinics accepting new patients, and sign up for an alert so we email you when a clinic near you starts accepting.',
     ];
   }
-  const text = [...bodyLines, '', 'Family Doctor Alerts'].join('\n');
-  const html = bodyLines
-    .map((line) => (line === '' ? '' : `<p>${escapeHtml(line)}</p>`))
+  const text = [...paragraphs, '', 'Family Doctor Alerts'].join('\n\n');
+  const html = paragraphs
+    .map((p) => `<p>${escapeHtml(p)}</p>`)
     .join('\n')
     .concat('\n<p>Family Doctor Alerts</p>');
   try {
     await t.sendMail({
       from: process.env.MAIL_FROM,
       to: input.to,
-      ...(input.replyTo ? { replyTo: input.replyTo } : {}),
       subject,
       text,
       html,

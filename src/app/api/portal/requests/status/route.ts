@@ -13,7 +13,7 @@ import type { PatientRequestStatus } from '@/lib/requests';
  *
  * On a change into invited / waitlisted / declined we email the patient the
  * outcome immediately, with the clinic's next-step instructions on an
- * invite and replies routed to the clinic. Re-clicking the same outcome
+ * invite. Re-clicking the same outcome
  * sends nothing, so patients never get duplicates. The email is best
  * effort: the outcome is saved either way.
  */
@@ -84,7 +84,6 @@ export async function POST(req: Request) {
           clinicAddress: clinic.address_line,
           clinicPhone: clinic.phone,
           nextSteps: clinic.next_steps,
-          replyTo: clinic.contact_email,
           outcome: status,
         });
         emailed = result.sent;
