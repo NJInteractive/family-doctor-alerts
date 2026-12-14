@@ -35,6 +35,7 @@ launched until every item is checked.**
 - [ ] Add the webhook endpoint `/api/stripe/webhook` and set
   `STRIPE_WEBHOOK_SECRET`. Run a test checkout in test mode first.
 - [ ] Confirm the 60-day trial is applied (2 months free pilot).
+- [ ] Set `contact_email` for every Verified clinic (patient-request notifications and the monthly numbers email go there).
 
 ## 5. Lawyer review — Angad sends it himself
 - [ ] Angad sends the **hypothetical** lawyer brief

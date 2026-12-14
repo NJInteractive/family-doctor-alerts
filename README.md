@@ -80,6 +80,10 @@ Copy `.env.example` to `.env.local`. Every variable is documented there.
 | `GET /api/alerts/unsubscribe?token=…` | One-tap unsubscribe, no login |
 | `POST /api/alerts/process-queue` | Sends pending queued alerts (max 50/call). Protected by `ALERT_QUEUE_SECRET` when set. Leaves rows pending when the mailer is not configured. |
 | `POST /api/portal/status` | Verifies the clinic login server-side, updates the clinic status, and queues alert emails when flipping to Accepting |
+| `POST /api/requests` | Patient "request to join" a Verified clinic (contact details only, express consent, no health info). Emails the clinic and the patient. One request per clinic + email. |
+| `GET /api/portal/requests` | Clinic request inbox + current-month numbers (requests, alert subscribers, alerts sent). Clinic login verified server-side. |
+| `POST /api/portal/requests/status` | Clinic marks a request invited / waitlisted / declined. |
+| `GET /api/reports/monthly` | Monthly numbers email to every Verified clinic (previous month). Vercel Cron on the 1st; protected by `CRON_SECRET`. |
 | `POST /api/stripe/checkout` | Creates a Checkout Session: Verified subscription, 60-day free trial, then $159 or $199/mo |
 | `POST /api/stripe/webhook` | Verifies the Stripe signature and records subscription state |
 

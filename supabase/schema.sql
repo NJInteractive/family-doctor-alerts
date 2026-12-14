@@ -149,3 +149,32 @@ grant select, insert, update, delete on public.clinics to service_role;
 grant select, insert, update, delete on public.alert_subscriptions to service_role;
 grant select, insert, update, delete on public.alert_queue to service_role;
 grant select, insert, update, delete on public.subscriptions to service_role;
+
+-- ------------------------------------------------------- patient_requests
+-- A patient asking a Verified clinic to consider them ("Request to join").
+-- This is the attribution record: every row provably came through the site,
+-- and the portal counts are what a clinic sees at renewal time. Contact
+-- details only (name, email, optional phone) with express consent to share
+-- them with the chosen clinic. NO health information, NO OHIP numbers, no
+-- free-text message field by design. Server-only table: the public form
+-- posts to /api/requests (service-role key); clinic admins read and update
+-- through /api/portal/requests, which verifies ownership server-side.
+alter table public.clinics add column if not exists contact_email text;
+
+create table if not exists public.patient_requests (
+  id uuid primary key default gen_random_uuid(),
+  clinic_id text not null references public.clinics (id) on delete cascade,
+  patient_name text not null,
+  patient_email text not null,
+  patient_phone text,
+  status text not null default 'new'
+    check (status in ('new', 'invited', 'waitlisted', 'declined')),
+  consent_given_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (clinic_id, patient_email)
+);
+
+alter table public.patient_requests enable row level security;
+-- No anon/authenticated policy or grant: server-only, like alert_queue.
+grant select, insert, update, delete on public.patient_requests to service_role;

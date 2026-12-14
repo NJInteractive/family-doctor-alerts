@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { ClinicStatus } from '@/lib/clinics';
+import type { ClinicNumbers, PatientRequest, PatientRequestStatus } from '@/lib/requests';
 
 /**
  * Clinic portal — login + status control.
@@ -34,6 +35,11 @@ export default function PortalPage() {
   // The clinic load depends on it so a refresh that lands after the first
   // query re-runs the load with the fresh token.
   const [sessionNonce, setSessionNonce] = useState(0);
+  // Patient requests inbox + monthly numbers (attribution: every request
+  // here came through Family Doctor Alerts).
+  const [requests, setRequests] = useState<PatientRequest[]>([]);
+  const [numbers, setNumbers] = useState<ClinicNumbers | null>(null);
+  const [monthLabel, setMonthLabel] = useState('');
 
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -76,6 +82,44 @@ export default function PortalPage() {
   useEffect(() => {
     if (userEmail) loadMyClinic();
   }, [userEmail, loadMyClinic, sessionNonce]);
+
+  const loadRequests = useCallback(async () => {
+    if (!sb || !clinicId) return;
+    const { data: session } = await sb.auth.getSession();
+    const token = session.session?.access_token;
+    const res = await fetch(`/api/portal/requests?clinicId=${encodeURIComponent(clinicId)}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok) {
+      setRequests(data.requests ?? []);
+      setNumbers(data.numbers ?? null);
+      setMonthLabel(data.monthLabel ?? '');
+    }
+  }, [sb, clinicId]);
+
+  useEffect(() => {
+    if (clinicId) loadRequests();
+  }, [clinicId, loadRequests, sessionNonce]);
+
+  async function markRequest(requestId: string, next: PatientRequestStatus) {
+    if (!sb) return;
+    const { data: session } = await sb.auth.getSession();
+    const token = session.session?.access_token;
+    const res = await fetch('/api/portal/requests/status', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ clinicId, requestId, status: next }),
+    });
+    if (res.ok) {
+      setRequests((prev) =>
+        prev.map((r) => (r.id === requestId ? { ...r, status: next } : r)),
+      );
+    }
+  }
 
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
@@ -185,7 +229,7 @@ export default function PortalPage() {
             {message && <p className="form-msg err">{message}</p>}
           </div>
         ) : (
-          <div className="portal-card">
+          <div className="portal-card portal-wide">
             <p>
               Signed in as <strong>{userEmail}</strong>{' '}
               <button type="button" className="chip" onClick={signOut}>
@@ -245,6 +289,79 @@ export default function PortalPage() {
                   <p className="form-msg ok">{queued} alert(s) queued.</p>
                 )}
                 {message && <p className={messageIsError ? 'form-msg err' : 'form-msg ok'}>{message}</p>}
+
+                {numbers && (
+                  <>
+                    <h3>Your numbers{monthLabel ? `, ${monthLabel}` : ''}</h3>
+                    <div className="numbers-grid">
+                      <div className="number-box">
+                        <div className="n">{numbers.requestsThisMonth}</div>
+                        <div className="l">Patient requests this month</div>
+                      </div>
+                      <div className="number-box">
+                        <div className="n">{numbers.requestsTotal}</div>
+                        <div className="l">Patient requests all time</div>
+                      </div>
+                      <div className="number-box">
+                        <div className="n">{numbers.alertSubscribers}</div>
+                        <div className="l">Patients waiting for your alerts</div>
+                      </div>
+                      <div className="number-box">
+                        <div className="n">{numbers.alertsSentThisMonth}</div>
+                        <div className="l">Alert emails sent this month</div>
+                      </div>
+                    </div>
+                    <p className="fine-print">
+                      Every request below came through Family Doctor Alerts.
+                      We also email these numbers to your clinic at the start
+                      of each month.
+                    </p>
+                  </>
+                )}
+
+                <h3>Patient requests</h3>
+                {requests.length === 0 ? (
+                  <p className="fine-print">
+                    No requests yet. When a patient asks to join your clinic
+                    through Family Doctor Alerts, they will appear here and
+                    we will email your clinic.
+                  </p>
+                ) : (
+                  requests.map((r) => (
+                    <div className="request-row" key={r.id}>
+                      <div className="who">{r.patientName}</div>
+                      <div className="meta">
+                        {r.patientEmail}
+                        {r.patientPhone ? ` · ${r.patientPhone}` : ''} ·{' '}
+                        {new Date(r.createdAt).toLocaleDateString('en-CA', {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric',
+                        })}
+                      </div>
+                      <div className="status-buttons">
+                        {(
+                          [
+                            ['invited', 'Invited'],
+                            ['waitlisted', 'Waitlisted'],
+                            ['declined', 'Declined'],
+                          ] as [PatientRequestStatus, string][]
+                        ).map(([value, label]) => (
+                          <button
+                            key={value}
+                            type="button"
+                            className="chip"
+                            aria-pressed={r.status === value}
+                            onClick={() => markRequest(r.id, value)}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                        {r.status === 'new' && <span className="fine-print">New request</span>}
+                      </div>
+                    </div>
+                  ))
+                )}
               </>
             ) : (
               <p>

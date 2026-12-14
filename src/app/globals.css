@@ -236,6 +236,16 @@ a:hover { text-decoration: underline; }
 }
 .status-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .notice { background: var(--amber-bg); color: var(--amber-ink); border-radius: 12px; padding: 12px 14px; font-weight: 700; }
+.portal-wide { max-width: 760px; }
+.numbers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 14px 0; }
+.number-box { background: var(--mint); border-radius: 12px; padding: 14px; text-align: center; }
+.number-box .n { font-size: 30px; font-weight: 800; color: var(--ink); line-height: 1.1; }
+.number-box .l { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.request-row { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: var(--bg); }
+.request-row .who { font-weight: 800; color: var(--ink); }
+.request-row .meta { color: var(--ink-2); font-size: 14px; margin: 2px 0 8px; }
+.request-cta { margin-top: 12px; }
+.request-form { margin-top: 12px; }
 
 /* ---------- footer ---------- */
 .site-footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--ink-2); font-size: 14px; }

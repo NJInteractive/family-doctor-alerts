@@ -11,14 +11,23 @@ export default function PrivacyPage() {
     <section className="section">
       <div className="container prose">
         <h1>Privacy policy</h1>
-        <p>Last updated: December 8, 2026.</p>
+        <p>Last updated: December 14, 2026.</p>
 
         <h2>What we collect</h2>
         <ul>
           <li>
-            <strong>Patients:</strong> only your email address, the clinic
-            (or area) you asked to be alerted about, and the fact that you
-            consented to receive alert emails. That is all.
+            <strong>Patients, alerts:</strong> only your email address, the
+            clinic (or area) you asked to be alerted about, and the fact that
+            you consented to receive alert emails.
+          </li>
+          <li>
+            <strong>Patients, requests to join a clinic:</strong> if you use
+            the &quot;Request to join&quot; form on a Verified clinic, your
+            name, email address, and phone number if you choose to give one.
+            We share those contact details with that one clinic, only because
+            you ticked the consent box asking us to. The clinic uses them to
+            contact you about becoming a patient. We never share them with
+            any other clinic or anyone else.
           </li>
           <li>
             <strong>Clinics:</strong> your clinic&apos;s public listing
@@ -56,10 +65,14 @@ export default function PrivacyPage() {
 
         <h2>How long we keep it</h2>
         <p>
-          Your signup stays active until you unsubscribe or ask for deletion.
-          Unsubscribed addresses are kept only as a suppression record (so we
-          never email you again by mistake) and are never used for any other
-          purpose.
+          Your alert signup stays active until you unsubscribe or ask for
+          deletion. Unsubscribed addresses are kept only as a suppression
+          record (so we never email you again by mistake) and are never used
+          for any other purpose. A request to join a clinic is kept so the
+          clinic can review it and so the clinic can see how many patients
+          reached it through this site; you can ask us to delete it at any
+          time, and deleting it does not affect any care relationship you
+          have with the clinic directly.
         </p>
 
         <h2>Cookies and analytics</h2>

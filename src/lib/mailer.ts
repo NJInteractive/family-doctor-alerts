@@ -128,6 +128,129 @@ export async function sendConfirmationEmail(input: {
   }
 }
 
+/** Notification to a clinic that a patient requested to join through the
+ *  site. The patient consented to sharing their contact details with this
+ *  clinic. This email is the attribution moment: the clinic sees the
+ *  patient came from Family Doctor Alerts. */
+export async function sendRequestNotificationEmail(input: {
+  to: string;
+  clinicName: string;
+  patientName: string;
+  patientEmail: string;
+  patientPhone: string | null;
+  portalUrl: string;
+}): Promise<SendResult> {
+  const t = getTransporter();
+  if (!t) {
+    return { sent: false, reason: 'mailer_not_configured' };
+  }
+  const subject = `New patient request for ${input.clinicName} | Family Doctor Alerts`;
+  const contactLines = [
+    `Name: ${input.patientName}`,
+    `Email: ${input.patientEmail}`,
+    ...(input.patientPhone ? [`Phone: ${input.patientPhone}`] : []),
+  ];
+  const text = [
+    `A patient asked to join ${input.clinicName} through Family Doctor Alerts.`,
+    '',
+    ...contactLines,
+    '',
+    'Your team reviews every request and decides who to invite, waitlist,',
+    'or decline. Mark the outcome in your clinic portal so your monthly',
+    `numbers stay accurate: ${input.portalUrl}`,
+    '',
+    'Family Doctor Alerts',
+  ].join('\n');
+  const html = `<p>A patient asked to join <strong>${escapeHtml(input.clinicName)}</strong> through Family Doctor Alerts.</p>
+<p>${contactLines.map(escapeHtml).join('<br>')}</p>
+<p>Your team reviews every request and decides who to invite, waitlist, or decline. Mark the outcome in your <a href="${escapeHtml(input.portalUrl)}">clinic portal</a> so your monthly numbers stay accurate.</p>
+<p>Family Doctor Alerts</p>`;
+  try {
+    await t.sendMail({ from: process.env.MAIL_FROM, to: input.to, subject, text, html });
+    return { sent: true };
+  } catch (err) {
+    console.error('[mailer] request notification send failed:', err);
+    return { sent: false, reason: 'send_failed' };
+  }
+}
+
+/** Confirmation to a patient right after they request to join a clinic. */
+export async function sendRequestConfirmationEmail(input: {
+  to: string;
+  clinicName: string;
+}): Promise<SendResult> {
+  const t = getTransporter();
+  if (!t) {
+    return { sent: false, reason: 'mailer_not_configured' };
+  }
+  const subject = `Your request to ${input.clinicName} | Family Doctor Alerts`;
+  const text = [
+    `Your request to join ${input.clinicName} has been sent.`,
+    '',
+    'The clinic reviews every request itself and decides who to invite,',
+    'waitlist, or decline. If they can take you on, they will contact you',
+    'directly. Sending a request does not guarantee a doctor.',
+    '',
+    'Family Doctor Alerts',
+  ].join('\n');
+  const html = `<p>Your request to join <strong>${escapeHtml(input.clinicName)}</strong> has been sent.</p>
+<p>The clinic reviews every request itself and decides who to invite, waitlist, or decline. If they can take you on, they will contact you directly. Sending a request does not guarantee a doctor.</p>
+<p>Family Doctor Alerts</p>`;
+  try {
+    await t.sendMail({ from: process.env.MAIL_FROM, to: input.to, subject, text, html });
+    return { sent: true };
+  } catch (err) {
+    console.error('[mailer] request confirmation send failed:', err);
+    return { sent: false, reason: 'send_failed' };
+  }
+}
+
+/** Monthly numbers email to a Verified clinic: patient requests received
+ *  through the site, patients waiting for alerts, alerts sent. This is the
+ *  renewal evidence, so it stays factual and short. */
+export async function sendMonthlyReportEmail(input: {
+  to: string;
+  clinicName: string;
+  monthLabel: string;
+  requestsLastMonth: number;
+  requestsTotal: number;
+  alertSubscribers: number;
+  alertsSentLastMonth: number;
+  portalUrl: string;
+}): Promise<SendResult> {
+  const t = getTransporter();
+  if (!t) {
+    return { sent: false, reason: 'mailer_not_configured' };
+  }
+  const subject = `Your ${input.monthLabel} numbers | Family Doctor Alerts`;
+  const lines = [
+    `Patient requests through Family Doctor Alerts in ${input.monthLabel}: ${input.requestsLastMonth}`,
+    `Patient requests all time: ${input.requestsTotal}`,
+    `Patients waiting for an alert from your clinic: ${input.alertSubscribers}`,
+    `Alert emails sent for your clinic in ${input.monthLabel}: ${input.alertsSentLastMonth}`,
+  ];
+  const text = [
+    `Here are the ${input.monthLabel} numbers for ${input.clinicName}.`,
+    '',
+    ...lines,
+    '',
+    `See the details any time in your clinic portal: ${input.portalUrl}`,
+    '',
+    'Family Doctor Alerts',
+  ].join('\n');
+  const html = `<p>Here are the ${escapeHtml(input.monthLabel)} numbers for <strong>${escapeHtml(input.clinicName)}</strong>.</p>
+<p>${lines.map(escapeHtml).join('<br>')}</p>
+<p>See the details any time in your <a href="${escapeHtml(input.portalUrl)}">clinic portal</a>.</p>
+<p>Family Doctor Alerts</p>`;
+  try {
+    await t.sendMail({ from: process.env.MAIL_FROM, to: input.to, subject, text, html });
+    return { sent: true };
+  } catch (err) {
+    console.error('[mailer] monthly report send failed:', err);
+    return { sent: false, reason: 'send_failed' };
+  }
+}
+
 function escapeHtml(s: string): string {
   return s
     .replace(/&/g, '&amp;')

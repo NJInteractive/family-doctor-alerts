@@ -1,4 +1,5 @@
 import { badgeText, statusLabel, type ClinicWithDistance } from '@/lib/clinics';
+import RequestForm from './RequestForm';
 
 /** One clinic card. Status only — no numeric spots count is shown anywhere. */
 export default function ClinicCard({ clinic }: { clinic: ClinicWithDistance }) {
@@ -34,6 +35,7 @@ export default function ClinicCard({ clinic }: { clinic: ClinicWithDistance }) {
         ))}
         {clinic.isSample && <span className="tag">Sample listing</span>}
       </div>
+      <RequestForm clinic={clinic} />
     </article>
   );
 }
