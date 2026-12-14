@@ -178,3 +178,10 @@ create table if not exists public.patient_requests (
 alter table public.patient_requests enable row level security;
 -- No anon/authenticated policy or grant: server-only, like alert_queue.
 grant select, insert, update, delete on public.patient_requests to service_role;
+
+-- Clinic contact details shown to invited patients. phone and next_steps
+-- are set by the clinic in the portal ("call us at ... to book a
+-- meet-and-greet") and included in the outcome email we send when the
+-- clinic invites, waitlists or declines a patient request.
+alter table public.clinics add column if not exists phone text;
+alter table public.clinics add column if not exists next_steps text;

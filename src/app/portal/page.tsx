@@ -41,6 +41,10 @@ export default function PortalPage() {
   const [requests, setRequests] = useState<PatientRequest[]>([]);
   const [numbers, setNumbers] = useState<ClinicNumbers | null>(null);
   const [monthLabel, setMonthLabel] = useState('');
+  // Shown to patients the clinic invites, in the outcome email.
+  const [clinicPhone, setClinicPhone] = useState('');
+  const [nextSteps, setNextSteps] = useState('');
+  const [detailsSaved, setDetailsSaved] = useState(false);
 
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -69,13 +73,20 @@ export default function PortalPage() {
 
   const loadMyClinic = useCallback(async () => {
     if (!sb) return;
-    const { data } = await sb.from('clinic_admins').select('clinic_id, clinics(name, status)').limit(1).single();
+    const { data } = await sb.from('clinic_admins').select('clinic_id, clinics(name, status, phone, next_steps)').limit(1).single();
     if (data) {
       setClinicId(data.clinic_id as string);
-      const c = data.clinics as unknown as { name: string; status: ClinicStatus } | null;
+      const c = data.clinics as unknown as {
+        name: string;
+        status: ClinicStatus;
+        phone: string | null;
+        next_steps: string | null;
+      } | null;
       if (c) {
         setClinicName(c.name);
         setStatus(c.status);
+        setClinicPhone(c.phone ?? '');
+        setNextSteps(c.next_steps ?? '');
       }
     }
     // Only after a load attempt may the page claim "not linked"; before
@@ -123,6 +134,24 @@ export default function PortalPage() {
         prev.map((r) => (r.id === requestId ? { ...r, status: next } : r)),
       );
     }
+  }
+
+  async function saveDetails() {
+    if (!sb) return;
+    setBusy(true);
+    setDetailsSaved(false);
+    const { data: session } = await sb.auth.getSession();
+    const token = session.session?.access_token;
+    const res = await fetch('/api/portal/clinic-details', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ clinicId, phone: clinicPhone, nextSteps }),
+    });
+    setBusy(false);
+    if (res.ok) setDetailsSaved(true);
   }
 
   async function signIn(e: React.FormEvent) {
@@ -323,6 +352,37 @@ export default function PortalPage() {
                     </p>
                   </>
                 )}
+
+                <h3>When you invite a patient</h3>
+                <p className="fine-print">
+                  Marking a request Invited, Waitlisted or Declined emails
+                  the patient the outcome right away. On an invite, the
+                  email includes your phone number and next steps below,
+                  and replies go to your clinic.
+                </p>
+                <label className="fine-print" htmlFor="clinic-phone">Clinic phone</label>
+                <input
+                  id="clinic-phone"
+                  type="tel"
+                  value={clinicPhone}
+                  onChange={(e) => setClinicPhone(e.target.value)}
+                  placeholder="416-555-0100"
+                  autoComplete="tel"
+                />
+                <label className="fine-print" htmlFor="clinic-next-steps">
+                  Next steps for invited patients
+                </label>
+                <input
+                  id="clinic-next-steps"
+                  type="text"
+                  value={nextSteps}
+                  onChange={(e) => setNextSteps(e.target.value)}
+                  placeholder="Call us to book a meet-and-greet. Please bring your health card."
+                />
+                <button type="button" className="btn btn-teal" disabled={busy} onClick={saveDetails}>
+                  {busy ? 'Saving…' : 'Save'}
+                </button>
+                {detailsSaved && <p className="form-msg ok">Saved.</p>}
 
                 <h3>Patient requests</h3>
                 {requests.length === 0 ? (

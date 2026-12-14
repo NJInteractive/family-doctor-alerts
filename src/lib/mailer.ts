@@ -188,13 +188,13 @@ export async function sendRequestConfirmationEmail(input: {
     `Your request to join ${input.clinicName} has been sent.`,
     '',
     'The clinic reviews every request itself and decides who to invite,',
-    'waitlist, or decline. If they can take you on, they will contact you',
-    'directly. Sending a request does not guarantee a doctor.',
+    'waitlist, or decline. We will email you as soon as the clinic',
+    'responds. Sending a request does not guarantee a doctor.',
     '',
     'Family Doctor Alerts',
   ].join('\n');
   const html = `<p>Your request to join <strong>${escapeHtml(input.clinicName)}</strong> has been sent.</p>
-<p>The clinic reviews every request itself and decides who to invite, waitlist, or decline. If they can take you on, they will contact you directly. Sending a request does not guarantee a doctor.</p>
+<p>The clinic reviews every request itself and decides who to invite, waitlist, or decline. We will email you as soon as the clinic responds. Sending a request does not guarantee a doctor.</p>
 <p>Family Doctor Alerts</p>`;
   try {
     await t.sendMail({ from: process.env.MAIL_FROM, to: input.to, subject, text, html });
@@ -247,6 +247,83 @@ export async function sendMonthlyReportEmail(input: {
     return { sent: true };
   } catch (err) {
     console.error('[mailer] monthly report send failed:', err);
+    return { sent: false, reason: 'send_failed' };
+  }
+}
+
+/** Outcome email to a patient when the clinic invites, waitlists or
+ *  declines their request. Sent by us the moment the clinic marks the
+ *  outcome in the portal, so the patient never sits in silence. Replies go
+ *  to the clinic (replyTo), not to us: from here the relationship is
+ *  between patient and clinic. */
+export async function sendRequestOutcomeEmail(input: {
+  to: string;
+  clinicName: string;
+  clinicArea: string;
+  clinicAddress: string;
+  clinicPhone: string | null;
+  nextSteps: string | null;
+  replyTo: string | null;
+  outcome: 'invited' | 'waitlisted' | 'declined';
+}): Promise<SendResult> {
+  const t = getTransporter();
+  if (!t) {
+    return { sent: false, reason: 'mailer_not_configured' };
+  }
+  const clinicLine = `${input.clinicName} (${input.clinicArea})`;
+  let subject: string;
+  let bodyLines: string[];
+  if (input.outcome === 'invited') {
+    subject = `${input.clinicName} would like to invite you | Family Doctor Alerts`;
+    bodyLines = [
+      `Good news. ${clinicLine} reviewed your request and would like to invite you to enrol as a patient.`,
+      '',
+      ...(input.nextSteps
+        ? ['Next steps from the clinic:', input.nextSteps, '']
+        : ['The clinic will contact you directly with next steps.', '']),
+      `Clinic address: ${input.clinicAddress}`,
+      ...(input.clinicPhone ? [`Clinic phone: ${input.clinicPhone}`] : []),
+      '',
+      'You can reply to this email and it will go to the clinic.',
+    ];
+  } else if (input.outcome === 'waitlisted') {
+    subject = `Your request to ${input.clinicName} | Family Doctor Alerts`;
+    bodyLines = [
+      `${clinicLine} reviewed your request and has placed you on their waitlist.`,
+      '',
+      'If a spot opens, the clinic will contact you directly. There is',
+      'nothing you need to do, and you are free to keep looking at other',
+      'clinics in the meantime.',
+    ];
+  } else {
+    subject = `Your request to ${input.clinicName} | Family Doctor Alerts`;
+    bodyLines = [
+      `${clinicLine} reviewed your request and cannot take you on right now.`,
+      'Clinics decide based on their scope and capacity, and this is not a',
+      'reflection on you.',
+      '',
+      'You can keep searching for clinics accepting new patients, and sign',
+      'up for an alert so we email you when a clinic near you starts',
+      'accepting.',
+    ];
+  }
+  const text = [...bodyLines, '', 'Family Doctor Alerts'].join('\n');
+  const html = bodyLines
+    .map((line) => (line === '' ? '' : `<p>${escapeHtml(line)}</p>`))
+    .join('\n')
+    .concat('\n<p>Family Doctor Alerts</p>');
+  try {
+    await t.sendMail({
+      from: process.env.MAIL_FROM,
+      to: input.to,
+      ...(input.replyTo ? { replyTo: input.replyTo } : {}),
+      subject,
+      text,
+      html,
+    });
+    return { sent: true };
+  } catch (err) {
+    console.error('[mailer] outcome send failed:', err);
     return { sent: false, reason: 'send_failed' };
   }
 }
