@@ -18,7 +18,9 @@ export default function ClinicCard({ clinic }: { clinic: ClinicWithDistance }) {
       <p className="clinic-meta">
         {clinic.area} · {clinic.addressLine}
         {clinic.distanceKm !== null &&
-          ` · ~${clinic.distanceKm.toFixed(1)} km away`}
+          (clinic.distanceKm < 1
+            ? ' · under 1 km away'
+            : ` · ~${clinic.distanceKm.toFixed(1)} km away`)}
       </p>
       <p className={`status-line status-${clinic.status}`}>
         {statusLabel(clinic)}
