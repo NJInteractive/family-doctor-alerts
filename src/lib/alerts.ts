@@ -74,6 +74,22 @@ export async function subscribeToAlerts(
 }
 
 /** One-tap unsubscribe. Returns true when a subscription was deactivated. */
+/** Undo an unsubscribe (accidental one-tap click). Reactivates the alert. */
+export async function reactivateByToken(token: string): Promise<boolean> {
+  const admin = getSupabaseAdmin();
+  if (!admin) return false;
+  const { data, error } = await admin
+    .from('alert_subscriptions')
+    .update({ is_active: true, unsubscribed_at: null })
+    .eq('unsubscribe_token', token)
+    .select('id');
+  if (error) {
+    console.error('[alerts] reactivate failed:', error.message);
+    return false;
+  }
+  return (data?.length ?? 0) > 0;
+}
+
 /** Look up an alert subscription by its unsubscribe token, for the
  *  unsubscribe confirmation page. Returns null for an unknown token. */
 export async function getSubscriptionByToken(

@@ -11,14 +11,16 @@ export const dynamic = 'force-dynamic';
 export default async function UnsubscribePage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string; done?: string }>;
+  searchParams: Promise<{ token?: string; done?: string; undone?: string }>;
 }) {
   const params = await searchParams;
   const token = params.token ?? '';
 
-  let state: 'done' | 'already' | 'invalid' = 'invalid';
+  let state: 'done' | 'already' | 'invalid' | 'undone' = 'invalid';
   let clinicName: string | null = null;
-  if (params.done === '1') {
+  if (params.undone === '1') {
+    state = 'undone';
+  } else if (params.done === '1') {
     state = 'done';
   } else if (token) {
     const sub = await getSubscriptionByToken(token);
@@ -36,7 +38,15 @@ export default async function UnsubscribePage({
   return (
     <section className="section">
       <div className="container prose">
-        {state === 'done' ? (
+        {state === 'undone' ? (
+          <>
+            <h1>Your alert is back on</h1>
+            <p>
+              No problem. We will email you when your clinic starts
+              accepting new patients.
+            </p>
+          </>
+        ) : state === 'done' ? (
           <>
             <h1>You have been unsubscribed</h1>
             <p>
@@ -45,6 +55,17 @@ export default async function UnsubscribePage({
                 : 'You will not receive any more alert emails from us. '}
               If you change your mind, you can set a new alert anytime.
             </p>
+            {token ? (
+              <>
+                <p>Clicked by mistake?</p>
+                <form method="post" action="/api/alerts/resubscribe">
+                  <input type="hidden" name="token" value={token} />
+                  <button type="submit" className="btn btn-primary">
+                    Undo, keep my alert
+                  </button>
+                </form>
+              </>
+            ) : null}
           </>
         ) : state === 'already' ? (
           <>
