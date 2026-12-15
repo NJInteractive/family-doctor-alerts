@@ -49,6 +49,16 @@ export interface AlertEmailInput {
   unsubscribeUrl: string;
 }
 
+
+/** Native unsubscribe button in Gmail/Apple Mail: one-click POST target. */
+function listUnsubscribeHeaders(unsubscribeUrl: string) {
+  const apiUrl = unsubscribeUrl.replace('/alerts/unsubscribe', '/api/alerts/unsubscribe');
+  return {
+    'List-Unsubscribe': `<${apiUrl}>`,
+    'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+  };
+}
+
 /** The "a spot opened" alert email. One email per status change, no
  *  newsletters, no marketing. Every alert carries a one-tap unsubscribe. */
 export async function sendAlertEmail(input: AlertEmailInput): Promise<SendResult> {
@@ -80,6 +90,7 @@ export async function sendAlertEmail(input: AlertEmailInput): Promise<SendResult
       subject,
       text,
       html,
+      headers: listUnsubscribeHeaders(input.unsubscribeUrl),
     });
     return { sent: true };
   } catch (err) {
@@ -120,6 +131,7 @@ export async function sendConfirmationEmail(input: {
       subject,
       text,
       html,
+      headers: listUnsubscribeHeaders(input.unsubscribeUrl),
     });
     return { sent: true };
   } catch (err) {

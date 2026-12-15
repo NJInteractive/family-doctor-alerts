@@ -2,21 +2,26 @@ import { NextResponse } from 'next/server';
 import { unsubscribeByToken } from '@/lib/alerts';
 
 /**
- * POST /api/alerts/unsubscribe (form field: token)
- * Confirmed unsubscribe from the confirmation page. No login (CASL).
- * Redirects back to the page showing the unsubscribed state.
+ * POST /api/alerts/unsubscribe (token in form field or query string)
+ * The actual unsubscribe. Called by the landing page right after it
+ * loads (so mail scanners that only fetch the link change nothing),
+ * and by mail apps' native one-click unsubscribe button
+ * (List-Unsubscribe-Post). No login (CASL).
  *
- * GET is kept for old emails: it no longer unsubscribes silently, it
- * sends the patient to the confirmation page to decide.
+ * GET never unsubscribes; it sends the patient to the landing page.
  */
 export async function POST(req: Request) {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
-  const form = await req.formData().catch(() => null);
-  const token = String(form?.get('token') ?? '');
+  const url = new URL(req.url);
+  let token = url.searchParams.get('token') ?? '';
   if (!token) {
-    return NextResponse.redirect(`${siteUrl}/alerts/unsubscribe`, 303);
+    const form = await req.formData().catch(() => null);
+    token = String(form?.get('token') ?? '');
   }
-  await unsubscribeByToken(token);
+  if (token) await unsubscribeByToken(token);
+  if (req.headers.get('accept')?.includes('application/json')) {
+    return NextResponse.json({ ok: true });
+  }
   return NextResponse.redirect(`${siteUrl}/alerts/unsubscribe?done=1`, 303);
 }
 

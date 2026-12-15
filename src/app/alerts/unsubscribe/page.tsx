@@ -1,12 +1,15 @@
 import Link from 'next/link';
-import { getSubscriptionByToken, unsubscribeByToken } from '@/lib/alerts';
+import { getSubscriptionByToken } from '@/lib/alerts';
+import UnsubscribeAction from '@/components/UnsubscribeAction';
 
 export const dynamic = 'force-dynamic';
 
 /**
  * One-tap unsubscribe landing page (Angad, Dec 15, 2026): clicking the
- * email link unsubscribes immediately and this page confirms it clearly,
- * instead of silently dropping the patient on the home page.
+ * email link lands here and the page unsubscribes immediately, then
+ * confirms clearly with an Undo button for accidental clicks. The
+ * unsubscribe itself is submitted by the page after loading, not on
+ * the link fetch, so mail scanners that pre-open links change nothing.
  */
 export default async function UnsubscribePage({
   searchParams,
@@ -16,7 +19,7 @@ export default async function UnsubscribePage({
   const params = await searchParams;
   const token = params.token ?? '';
 
-  let state: 'done' | 'already' | 'invalid' | 'undone' = 'invalid';
+  let state: 'active' | 'done' | 'already' | 'invalid' | 'undone' = 'invalid';
   let clinicName: string | null = null;
   if (params.undone === '1') {
     state = 'undone';
@@ -26,12 +29,7 @@ export default async function UnsubscribePage({
     const sub = await getSubscriptionByToken(token);
     if (sub) {
       clinicName = sub.clinicName;
-      if (sub.isActive) {
-        await unsubscribeByToken(token);
-        state = 'done';
-      } else {
-        state = 'already';
-      }
+      state = sub.isActive ? 'active' : 'already';
     }
   }
 
@@ -46,26 +44,15 @@ export default async function UnsubscribePage({
               accepting new patients.
             </p>
           </>
+        ) : state === 'active' ? (
+          <UnsubscribeAction token={token} clinicName={clinicName} />
         ) : state === 'done' ? (
           <>
             <h1>You have been unsubscribed</h1>
             <p>
-              {clinicName
-                ? `You will not receive alert emails about ${clinicName} anymore. `
-                : 'You will not receive any more alert emails from us. '}
-              If you change your mind, you can set a new alert anytime.
+              You will not receive any more alert emails from us. If you
+              change your mind, you can set a new alert anytime.
             </p>
-            {token ? (
-              <>
-                <p>Clicked by mistake?</p>
-                <form method="post" action="/api/alerts/resubscribe">
-                  <input type="hidden" name="token" value={token} />
-                  <button type="submit" className="btn btn-primary">
-                    Undo, keep my alert
-                  </button>
-                </form>
-              </>
-            ) : null}
           </>
         ) : state === 'already' ? (
           <>
