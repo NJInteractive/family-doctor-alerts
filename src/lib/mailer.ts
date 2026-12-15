@@ -412,3 +412,47 @@ function escapeHtml(s: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
+
+/** Sent about a week before a clinic's free trial ends, before any charge
+ *  (Angad's check-in promise, Dec 15, 2026). */
+export async function sendTrialEndingEmail(input: {
+  to: string;
+  clinicName: string;
+  trialEndDate: string;
+  monthlyFee: string;
+}): Promise<SendResult> {
+  const transporter = getTransporter();
+  if (!transporter) return { sent: false, reason: 'mailer_not_configured' };
+  const subject = `Your free trial ends ${input.trialEndDate}: happy to continue?`;
+  const text = [
+    `Hi ${input.clinicName} team,`,
+    '',
+    `Your 60-day free Verified trial ends on ${input.trialEndDate}. Before any charge, we wanted to check: are you happy with how it is going?`,
+    '',
+    `If yes, you do not need to do anything. Your first monthly fee of ${input.monthlyFee} will bill to the card on file when the trial ends, and monthly after that until you cancel.`,
+    '',
+    'If it is not working for you, reply to this email and tell us why, or cancel anytime and no charge will be made. If you saw no value in the trial, ask us about extending it.',
+    '',
+    'Family Doctor Alerts',
+  ].join('\n');
+  const html = [
+    `<p>Hi ${input.clinicName} team,</p>`,
+    `<p>Your 60-day free Verified trial ends on <strong>${input.trialEndDate}</strong>. Before any charge, we wanted to check: are you happy with how it is going?</p>`,
+    `<p>If yes, you do not need to do anything. Your first monthly fee of ${input.monthlyFee} will bill to the card on file when the trial ends, and monthly after that until you cancel.</p>`,
+    '<p>If it is not working for you, reply to this email and tell us why, or cancel anytime and no charge will be made. If you saw no value in the trial, ask us about extending it.</p>',
+    '<p>Family Doctor Alerts</p>',
+  ].join('\n');
+  try {
+    await transporter.sendMail({
+      from: process.env.MAIL_FROM,
+      to: input.to,
+      subject,
+      text,
+      html,
+    });
+    return { sent: true };
+  } catch (err) {
+    console.error('[mailer] trial-ending email failed', err);
+    return { sent: false, reason: 'send_failed' };
+  }
+}

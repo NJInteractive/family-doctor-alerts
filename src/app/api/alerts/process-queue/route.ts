@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { processAlertQueue } from '@/lib/alerts';
+import { sendTrialReminders } from '@/lib/trial-reminders';
 
 /**
  * GET/POST /api/alerts/process-queue
@@ -34,6 +35,7 @@ async function handle(req: Request) {
     console.warn('[alerts] No CRON_SECRET / ALERT_QUEUE_SECRET set — process-queue is unprotected.');
   }
 
+  const trialReminders = await sendTrialReminders();
   const result = await processAlertQueue();
   if (!result.ok) {
     const status = result.error === 'not_configured' ? 503 : 500;
@@ -45,6 +47,7 @@ async function handle(req: Request) {
   return NextResponse.json({
     ok: true,
     sent: result.sent,
+    trialRemindersSent: trialReminders.sent,
     failed: result.failed,
     pending: result.pending,
     ...(result.note ? { note: result.note } : {}),

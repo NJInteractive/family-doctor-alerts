@@ -65,7 +65,8 @@ export default function TermsPage() {
               at checkout and nothing is charged during the trial. When the
               trial ends, the monthly fee bills automatically to that card
               until cancelled. The rate shown at checkout is the rate that
-              applies.
+              applies. We email the clinic about a week before the trial
+              ends to confirm it is happy, before any charge.
             </li>
             <li>
               The clinic can cancel anytime. Cancellation stops future

@@ -233,3 +233,6 @@ alter table public.patient_requests add column if not exists doctor_preference t
 
 -- Clickwrap record: when the claimant accepted the clinic terms.
 alter table public.clinic_claims add column if not exists terms_accepted_at timestamptz;
+
+-- Trial check-in email sent once, about a week before trial_end.
+alter table public.subscriptions add column if not exists trial_reminder_sent_at timestamptz;

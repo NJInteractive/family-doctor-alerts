@@ -36,6 +36,12 @@ is not discoverable before launch.
   verification (hidden from the directory, no badge or login yet), owner
   and clinic notification emails, Clinic Login separate for verified
   clinics. Payment alone never verifies a clinic.
+- [x] Terms of service drafted and live at /terms (Dec 14, 2026, Angad
+  approved): patient terms plus clinic terms covering the flat fee, trial
+  conversion, verification before badge/login, status accuracy, patient
+  request data use/deletion, listing removal and liability cap. The claim
+  form tick-box links to the clinic terms and records the acceptance time.
+  Draft only, not legal advice; lawyer review is a gate below.
 - [x] Supabase connected (Canada Central); portal status toggle, requests,
   claims and subscriptions all writing to it.
 
@@ -46,10 +52,13 @@ is not discoverable before launch.
   (`family-doctor-lawyer-brief-hypothetical.md`, updated Dec 14, 2026 to
   describe the service as built) to an Ontario health lawyer himself.
   Big Hero does **not** contact any lawyer.
-- [ ] Questions Q1 to Q7: flat fee steering/fee-sharing, Featured deferred,
+- [ ] Questions Q1 to Q8: flat fee steering/fee-sharing, Featured deferred,
   alert CASL/PHIPA wording, unverified listings notice, patient contact
-  details, CASL footer mailing address, and claim-flow payment before
-  verification with trial auto-billing.
+  details, CASL footer mailing address, claim-flow payment before
+  verification with trial auto-billing, and the clinic terms contract
+  (clickwrap acceptance, clauses Ontario health law requires or prohibits,
+  PHIPA wording for patient request data, patient terms). The lawyer
+  reviews the drafted /terms page and privacy page before launch.
 - [ ] **Do not charge clinics or launch until the lawyer has reviewed it.**
   The build is not legal clearance. Holiday slowdown makes this the most
   time-critical item.
