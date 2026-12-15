@@ -65,7 +65,7 @@ export async function POST(req: Request) {
 
   // Confirmation email: best effort, only when the mailer is configured.
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
-  const unsubscribeUrl = `${siteUrl}/api/alerts/unsubscribe?token=${result.unsubscribeToken}`;
+  const unsubscribeUrl = `${siteUrl}/alerts/unsubscribe?token=${result.unsubscribeToken}`;
   let emailSent = false;
   if (isMailerConfigured()) {
     // The confirmation names the clinic, never its database id.

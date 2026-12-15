@@ -74,6 +74,24 @@ export async function subscribeToAlerts(
 }
 
 /** One-tap unsubscribe. Returns true when a subscription was deactivated. */
+/** Look up an alert subscription by its unsubscribe token, for the
+ *  unsubscribe confirmation page. Returns null for an unknown token. */
+export async function getSubscriptionByToken(
+  token: string,
+): Promise<{ clinicName: string | null; isActive: boolean } | null> {
+  const admin = getSupabaseAdmin();
+  if (!admin) return null;
+  const { data, error } = await admin
+    .from('alert_subscriptions')
+    .select('is_active, clinics(name)')
+    .eq('unsubscribe_token', token)
+    .maybeSingle();
+  if (error || !data) return null;
+  const clinics = data.clinics as { name: string } | { name: string }[] | null;
+  const clinicName = Array.isArray(clinics) ? (clinics[0]?.name ?? null) : (clinics?.name ?? null);
+  return { clinicName, isActive: Boolean(data.is_active) };
+}
+
 export async function unsubscribeByToken(token: string): Promise<boolean> {
   const admin = getSupabaseAdmin();
   if (!admin) return false;
@@ -201,7 +219,7 @@ export async function processAlertQueue(): Promise<ProcessQueueResult> {
       to: sub.email,
       clinicName: clinic.name,
       clinicArea: clinic.area,
-      unsubscribeUrl: `${siteUrl}/api/alerts/unsubscribe?token=${sub.unsubscribe_token}`,
+      unsubscribeUrl: `${siteUrl}/alerts/unsubscribe?token=${sub.unsubscribe_token}`,
     });
 
     if (result.sent) {
