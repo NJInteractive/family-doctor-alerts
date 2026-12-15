@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { unsubscribeByToken } from '@/lib/alerts';
+import { getSubscriptionByToken, unsubscribeByToken } from '@/lib/alerts';
 
 /**
  * POST /api/alerts/unsubscribe (token in form field or query string)
@@ -18,11 +18,20 @@ export async function POST(req: Request) {
     const form = await req.formData().catch(() => null);
     token = String(form?.get('token') ?? '');
   }
-  if (token) await unsubscribeByToken(token);
-  if (req.headers.get('accept')?.includes('application/json')) {
-    return NextResponse.json({ ok: true });
+  let ok = false;
+  if (token) {
+    const sub = await getSubscriptionByToken(token);
+    ok = sub ? !sub.isActive || (await unsubscribeByToken(token)) : false;
   }
-  return NextResponse.redirect(`${siteUrl}/alerts/unsubscribe?done=1`, 303);
+  if (req.headers.get('accept')?.includes('application/json')) {
+    return NextResponse.json({ ok }, { status: ok ? 200 : 500 });
+  }
+  return NextResponse.redirect(
+    ok
+      ? `${siteUrl}/alerts/unsubscribe?done=1`
+      : `${siteUrl}/alerts/unsubscribe?token=${encodeURIComponent(token)}&error=1`,
+    303,
+  );
 }
 
 export async function GET(req: Request) {

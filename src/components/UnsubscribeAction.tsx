@@ -14,7 +14,8 @@ export default function UnsubscribeAction({
   token: string;
   clinicName: string | null;
 }) {
-  const [done, setDone] = useState(false);
+  const [state, setState] = useState<'working' | 'done' | 'error'>('working');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -26,18 +27,40 @@ export default function UnsubscribeAction({
       },
       body: new URLSearchParams({ token }),
     })
-      .then(() => {
-        if (!cancelled) setDone(true);
+      .then((res) => {
+        if (!cancelled) setState(res.ok ? 'done' : 'error');
       })
       .catch(() => {
-        if (!cancelled) setDone(true);
+        if (!cancelled) setState('error');
       });
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [token, attempt]);
 
-  if (!done) {
+  if (state === 'error') {
+    return (
+      <>
+        <h1>That did not go through</h1>
+        <p>
+          Something went wrong on our side and your alert is still on. Tap
+          below to try again.
+        </p>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => {
+            setState('working');
+            setAttempt((n) => n + 1);
+          }}
+        >
+          Try again
+        </button>
+      </>
+    );
+  }
+
+  if (state === 'working') {
     return (
       <>
         <h1>Unsubscribing…</h1>
