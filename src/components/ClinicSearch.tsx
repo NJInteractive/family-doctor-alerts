@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   allLanguages,
   filterClinics,
@@ -23,6 +23,7 @@ export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
   const [postalCode, setPostalCode] = useState('');
   const [nameQuery, setNameQuery] = useState('');
   const [page, setPage] = useState(1);
+  const listTopRef = useRef<HTMLDivElement>(null);
   const [language, setLanguage] = useState('any');
   const [maxDistance, setMaxDistance] = useState(50);
   const [statusFilter, setStatusFilter] = useState<'all' | 'accepting' | 'waitlist'>('all');
@@ -97,6 +98,11 @@ export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
   useEffect(() => {
     setPage(1);
   }, [statusFilter, maxDistance, language, nameQuery, postalCode]);
+
+  function goToPage(next: number) {
+    setPage(next);
+    listTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   return (
     <>
@@ -203,7 +209,7 @@ export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
         </p>
       )}
 
-      <div className="clinic-list">
+      <div className="clinic-list" ref={listTopRef}>
         {hasSearch && results.length === 0 && (
           <p>
             No clinics match that search yet. Try a wider distance, or sign up
@@ -225,7 +231,7 @@ export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
             type="button"
             className="chip"
             disabled={safePage <= 1}
-            onClick={() => setPage(safePage - 1)}
+            onClick={() => goToPage(safePage - 1)}
           >
             Previous
           </button>
@@ -236,7 +242,7 @@ export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
             type="button"
             className="chip"
             disabled={safePage >= pageCount}
-            onClick={() => setPage(safePage + 1)}
+            onClick={() => goToPage(safePage + 1)}
           >
             Next
           </button>
