@@ -99,9 +99,9 @@ is not discoverable before launch.
   publishing (some were verified from directory text after a rate limit),
   and fix the 3 rows missing postal codes so every published clinic has
   coordinates.
-- [x] Clinic expansion loaded Dec 16, 2026 at Angad's direction: all 71
-  (Mississauga 48, Oakville 28, Burlington 21, Milton 17; directory 242
-  unverified + samples/test). Pinnacle concierge included per his call.
+- [x] Clinic expansion loaded Dec 16, 2026 at Angad's direction: 70 of 71
+  (Mississauga 48, Oakville 28, Burlington 20, Milton 17; directory 241
+  unverified + samples/test). Pinnacle concierge removed Dec 16 at his call.
   Caveats remain: 2 Oakville rows missing postal codes, 3 postal
   conflicts to re-verify before publishing.
 - [x] Owner/invite login setup done Dec 16, 2026: OWNER_SECRET set in
