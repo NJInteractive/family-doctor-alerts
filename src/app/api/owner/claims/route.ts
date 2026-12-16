@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
-import { sendClinicInviteEmail } from '@/lib/mailer';
+import { sendClinicInviteEmail, sendClinicVerifiedExistingEmail } from '@/lib/mailer';
 
 /**
  * Owner-only claim verification.
@@ -66,10 +66,43 @@ export async function POST(req: Request) {
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 
-  // Clinic goes Verified and visible; contact email recorded for reports
-  // and the trial check-in.
+  // Account first, clinic flip second: no half-verified state if the
+  // account step fails. An email that already has a portal login (second
+  // location) is linked to the existing account instead of invited.
+  let userId: string | null = null;
+  let inviteUrl = '';
+  const { data: userList } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  const existing = userList?.users.find(
+    (u) => u.email?.toLowerCase() === String(claim.contact_email).toLowerCase(),
+  );
+  if (existing) {
+    userId = existing.id;
+  } else {
+    const { data: linkData, error: linkError } = await admin.auth.admin.generateLink({
+      type: 'invite',
+      email: claim.contact_email,
+      options: { redirectTo: `${siteUrl}/portal/set-password` },
+    });
+    if (linkError || !linkData?.user) {
+      console.error('[owner] invite link failed', linkError);
+      return NextResponse.json({ ok: false, error: 'invite_failed' }, { status: 500 });
+    }
+    userId = linkData.user.id;
+    inviteUrl = linkData.properties?.action_link ?? '';
+  }
+
   if (claim.clinic_id) {
-    await admin
+    const { error: linkErr } = await admin
+      .from('clinic_admins')
+      .upsert(
+        { user_id: userId, clinic_id: claim.clinic_id },
+        { onConflict: 'user_id,clinic_id' },
+      );
+    if (linkErr) {
+      console.error('[owner] clinic_admins link failed', linkErr);
+      return NextResponse.json({ ok: false, error: 'link_failed' }, { status: 500 });
+    }
+    const { error: clinicErr } = await admin
       .from('clinics')
       .update({
         tier: 'verified',
@@ -78,41 +111,34 @@ export async function POST(req: Request) {
         updated_at: new Date().toISOString(),
       })
       .eq('id', claim.clinic_id);
+    if (clinicErr) {
+      console.error('[owner] clinic verify update failed', clinicErr);
+      return NextResponse.json({ ok: false, error: 'clinic_update_failed' }, { status: 500 });
+    }
   }
 
-  // Portal account + invite link so the clinic sets its own password.
-  const { data: linkData, error: linkError } = await admin.auth.admin.generateLink({
-    type: 'invite',
-    email: claim.contact_email,
-    options: { redirectTo: `${siteUrl}/portal/set-password` },
-  });
-  if (linkError || !linkData?.user) {
-    console.error('[owner] invite link failed', linkError);
-    return NextResponse.json({ ok: false, error: 'invite_failed' }, { status: 500 });
-  }
-
-  if (claim.clinic_id) {
-    await admin
-      .from('clinic_admins')
-      .upsert(
-        { user_id: linkData.user.id, clinic_id: claim.clinic_id },
-        { onConflict: 'user_id,clinic_id' },
-      );
-  }
-
-  const inviteUrl = linkData.properties?.action_link ?? '';
-  const emailResult = inviteUrl
-    ? await sendClinicInviteEmail({
+  const emailResult = existing
+    ? await sendClinicVerifiedExistingEmail({
         to: claim.contact_email,
         clinicName: claim.clinic_name,
-        inviteUrl,
+        portalUrl: `${siteUrl}/portal`,
       })
-    : { sent: false };
+    : inviteUrl
+      ? await sendClinicInviteEmail({
+          to: claim.contact_email,
+          clinicName: claim.clinic_name,
+          inviteUrl,
+        })
+      : { sent: false };
 
-  await admin
+  const { error: claimErr } = await admin
     .from('clinic_claims')
     .update({ status: 'verified', updated_at: new Date().toISOString() })
     .eq('id', claimId);
+  if (claimErr) {
+    console.error('[owner] claim update failed', claimErr);
+    return NextResponse.json({ ok: false, error: 'claim_update_failed' }, { status: 500 });
+  }
 
   return NextResponse.json({ ok: true, verified: true, inviteEmailSent: emailResult.sent });
 }

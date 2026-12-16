@@ -1,7 +1,8 @@
 # Launch checklist — Family Doctor Alerts
 
-Target: launch at the start of January 2027. Updated Dec 14, 2026, after the
-backend was built and verified end to end. **Do not charge any clinic or
+Target: launch at the start of January 2027. Updated Dec 15, 2026, after the
+pitch deck rebuild, unsubscribe hardening, clinic expansion research and
+the owner/invite login build. **Do not charge any clinic or
 present the site as launched until every open item below is checked.**
 Order agreed with Angad: backend first, domain connection last, so the idea
 is not discoverable before launch.
@@ -44,6 +45,19 @@ is not discoverable before launch.
   Draft only, not legal advice; lawyer review is a gate below.
 - [x] Supabase connected (Canada Central); portal status toggle, requests,
   claims and subscriptions all writing to it.
+- [x] Trial check-in live (Dec 15, 2026): deck and terms promise "We check
+  in a week before your trial ends, before any charge," and the site
+  emails each clinic then with first charge date/amount and
+  cancellation/extension options.
+- [x] One-tap unsubscribe hardened (Dec 15, 2026, Angad kept the one-tap
+  promise): tap lands on "You have been unsubscribed" with Undo,
+  scanner-safe (page submits after load, native unsubscribe headers),
+  failure-honest retry state. Request/outcome emails carry no unsubscribe
+  (transactional).
+- [x] Pitch presentation rebuilt (Dec 15, 2026): $159/$199, 60-day trial
+  with card and auto-billing disclosed, trial check-in line, status only,
+  claim then pay then verify then login, real Pexels stock photos (no AI
+  imagery; patient slide is a person on their phone at home).
 
 ## Gates still open
 
@@ -85,6 +99,20 @@ is not discoverable before launch.
   publishing (some were verified from directory text after a rate limit),
   and fix the 3 rows missing postal codes so every published clinic has
   coordinates.
+- [ ] Clinic expansion decision (researched Dec 15, 2026, Angad's focus
+  area): 71 new clinics ready to load (Mississauga 18 to 48, Oakville 10
+  to 28, Burlington 7 to 21, Milton 8 to 17; directory 171 to 242), or 70
+  excluding Pinnacle Health & Wellness (membership/concierge, Burlington).
+  Caveats in the expansion CSVs: 2 Oakville rows missing postal codes,
+  3 postal conflicts to re-verify before publishing.
+- [ ] Owner/invite login setup (built Dec 15, 2026, regular login only, no
+  authenticator per Angad): set `OWNER_SECRET` in Vercel Production and
+  redeploy; add `https://family-doctor-alerts.vercel.app/portal/set-password`
+  to Supabase Auth redirect allowlist (.ca version at launch); then test
+  verify, invite/set-password and forgot-password together. Known flaw to
+  fix before that test: verifying a claim whose contact email already has
+  a portal account fails the invite after the clinic is flipped Verified
+  (fix sheet in `~/workspace/proactivity/family-doctor-owner-invite-existing-email/`).
 
 ### 4. Stripe live mode — launch-time only
 - [ ] Activate the live account (legal name, date of birth, address, bank;
@@ -98,9 +126,9 @@ is not discoverable before launch.
 ### 5. Pitch materials
 - [ ] Fill in the pitch contact line (name, email, phone, website or
   booking link) in the pitch document and pitch script.
-- [ ] Regenerate the presentation and pitch-script PDF, which still show
-  the old $109/$159 pricing and 90-day trial; both must carry $159/$199
-  and the 60-day (2 months free) trial, and the claim flow.
+- [x] Presentation regenerated Dec 15, 2026 (see Built and verified).
+- [ ] Pitch-script PDF still shows the old numbers; regenerate with
+  $159/$199, the 60-day trial and the claim flow, on Angad's word.
 
 ### 6. Domain and hosting — last, at launch
 - [x] familydoctoralerts.ca bought on Porkbun; connection deliberately

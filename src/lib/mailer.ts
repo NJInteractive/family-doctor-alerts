@@ -508,3 +508,40 @@ export async function sendClinicInviteEmail(input: {
     return { sent: false, reason: 'send_failed' };
   }
 }
+
+/** Verified note when the contact email already has a portal login
+ *  (second location, or existing account): no invite, existing password. */
+export async function sendClinicVerifiedExistingEmail(input: {
+  to: string;
+  clinicName: string;
+  portalUrl: string;
+}): Promise<SendResult> {
+  const transporter = getTransporter();
+  if (!transporter) return { sent: false, reason: 'mailer_not_configured' };
+  const subject = `Your Verified listing is live | Family Doctor Alerts`;
+  const text = [
+    `Good news, ${input.clinicName} is verified and your Verified listing is live.`,
+    '',
+    `Sign in to the clinic portal with your existing email and password: ${input.portalUrl}`,
+    '',
+    'Family Doctor Alerts',
+  ].join('\n');
+  const html = [
+    `<p>Good news, <strong>${input.clinicName}</strong> is verified and your Verified listing is live.</p>`,
+    `<p><a href="${input.portalUrl}">Sign in to the clinic portal</a> with your existing email and password.</p>`,
+    '<p>Family Doctor Alerts</p>',
+  ].join('\n');
+  try {
+    await transporter.sendMail({
+      from: process.env.MAIL_FROM,
+      to: input.to,
+      subject,
+      text,
+      html,
+    });
+    return { sent: true };
+  } catch (err) {
+    console.error('[mailer] clinic verified existing failed', err);
+    return { sent: false, reason: 'send_failed' };
+  }
+}
