@@ -21,11 +21,10 @@ export default async function HomePage() {
       <section className="hero">
         <div className="container">
           <div className="hero-panel">
-            <h1>Find a family doctor near you</h1>
+            <h1>Find a family doctor near you, free</h1>
             <p className="lede">
-              See which clinics near you are accepting new patients, free,
-              and get an email the moment a clinic in your area starts
-              accepting.
+              See which clinics are accepting new patients and get an email
+              the moment one in your area starts.
             </p>
             <ClinicSearch clinics={clinics} />
           </div>
