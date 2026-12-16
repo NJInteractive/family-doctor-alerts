@@ -21,6 +21,7 @@ import ClinicCard from './ClinicCard';
  */
 export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
   const [postalCode, setPostalCode] = useState('');
+  const [nameQuery, setNameQuery] = useState('');
   const [language, setLanguage] = useState('any');
   const [maxDistance, setMaxDistance] = useState(50);
   const [statusFilter, setStatusFilter] = useState<'all' | 'accepting' | 'waitlist'>('all');
@@ -69,19 +70,34 @@ export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
     };
   }, [postalCode]);
 
-  const results = useMemo(
-    () =>
-      filterClinics(withDistances(clinics, searchPoint), {
-        status: statusFilter,
-        maxDistanceKm: maxDistance,
-        language,
-      }),
-    [clinics, searchPoint, statusFilter, maxDistance, language],
-  );
+  const results = useMemo(() => {
+    const q = nameQuery.trim().toLowerCase();
+    const pool = q
+      ? clinics.filter((c) => c.name.toLowerCase().includes(q))
+      : clinics;
+    // A name lookup ignores the distance limit: the patient asked for a
+    // specific clinic, so show it wherever it is.
+    return filterClinics(withDistances(pool, searchPoint), {
+      status: statusFilter,
+      maxDistanceKm: q ? 100000 : maxDistance,
+      language,
+    });
+  }, [clinics, searchPoint, statusFilter, maxDistance, language, nameQuery]);
 
   return (
     <>
       <div className="search-card" role="search">
+        <div>
+          <label htmlFor="clinic-name">Clinic name</label>
+          <input
+            id="clinic-name"
+            type="search"
+            placeholder="e.g. Lakeshore Family Health"
+            value={nameQuery}
+            onChange={(e) => setNameQuery(e.target.value)}
+            autoComplete="off"
+          />
+        </div>
         <div>
           <label htmlFor="postal-code">Postal code</label>
           <input
