@@ -88,8 +88,9 @@ is not discoverable before launch.
   address once the lawyer answers Q6 and Angad chooses the address.
 
 ### 3. Real clinic data — replace the samples and test rows
-- [ ] Confirm what the two interested walk-in clinics actually are: do they
-  **roster patients** (Verified listing) or are they **walk-in-only**?
+- [x] Two interested clinics confirmed Dec 16, 2026: both actively
+  accepting new patients; one is only 2-3 months old (likely roster room,
+  strong first Verified candidate).
 - [ ] Create portal logins and set contact_email, phone and next_steps for
   every real Verified clinic; walk them through setting their status.
 - [ ] Delete the 8 sample clinics, the test clinic login link, the pending
