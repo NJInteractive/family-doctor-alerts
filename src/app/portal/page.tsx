@@ -277,10 +277,12 @@ export default function PortalPage() {
         ) : (
           <div className="portal-card portal-wide">
             <p>
-              Signed in as <strong>{userEmail}</strong>{' '}
-              <button type="button" className="chip" onClick={signOut}>
-                Sign out
-              </button>
+              Signed in as <strong>{userEmail}</strong>
+              <span style={{ display: 'block', marginTop: '0.5rem' }}>
+                <button type="button" className="chip" onClick={signOut}>
+                  Sign out
+                </button>
+              </span>
             </p>
             {clinicId ? (
               <>
