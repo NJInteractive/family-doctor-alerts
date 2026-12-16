@@ -44,6 +44,9 @@ export default function PortalPage() {
   // Shown to patients the clinic invites, in the outcome email.
   const [clinicPhone, setClinicPhone] = useState('');
   const [nextSteps, setNextSteps] = useState('');
+  const [addressLine, setAddressLine] = useState('');
+  const [clinicCity, setClinicCity] = useState('');
+  const [postalCode, setPostalCode] = useState('');
   const [detailsSaved, setDetailsSaved] = useState(false);
 
   useEffect(() => {
@@ -73,7 +76,7 @@ export default function PortalPage() {
 
   const loadMyClinic = useCallback(async () => {
     if (!sb) return;
-    const { data } = await sb.from('clinic_admins').select('clinic_id, clinics(name, status, phone, next_steps)').limit(1).single();
+    const { data } = await sb.from('clinic_admins').select('clinic_id, clinics(name, status, phone, next_steps, address_line, area, postal_code)').limit(1).single();
     if (data) {
       setClinicId(data.clinic_id as string);
       const c = data.clinics as unknown as {
@@ -81,12 +84,18 @@ export default function PortalPage() {
         status: ClinicStatus;
         phone: string | null;
         next_steps: string | null;
+        address_line: string | null;
+        area: string | null;
+        postal_code: string | null;
       } | null;
       if (c) {
         setClinicName(c.name);
         setStatus(c.status);
         setClinicPhone(c.phone ?? '');
         setNextSteps(c.next_steps ?? '');
+        setAddressLine(c.address_line ?? '');
+        setClinicCity(c.area ?? '');
+        setPostalCode(c.postal_code ?? '');
       }
     }
     // Only after a load attempt may the page claim "not linked"; before
@@ -148,7 +157,7 @@ export default function PortalPage() {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: JSON.stringify({ clinicId, phone: clinicPhone, nextSteps }),
+      body: JSON.stringify({ clinicId, phone: clinicPhone, nextSteps, addressLine, city: clinicCity, postalCode }),
     });
     setBusy(false);
     if (res.ok) setDetailsSaved(true);
@@ -356,6 +365,34 @@ export default function PortalPage() {
                   </>
                 )}
 
+                <h3>Clinic details</h3>
+                <label className="fine-print" htmlFor="clinic-address">Street address</label>
+                <input
+                  id="clinic-address"
+                  type="text"
+                  value={addressLine}
+                  onChange={(e) => setAddressLine(e.target.value)}
+                  placeholder="123 Main St, Suite 4"
+                  autoComplete="street-address"
+                />
+                <label className="fine-print" htmlFor="clinic-city">City</label>
+                <input
+                  id="clinic-city"
+                  type="text"
+                  value={clinicCity}
+                  onChange={(e) => setClinicCity(e.target.value)}
+                  placeholder="Mississauga"
+                  autoComplete="address-level2"
+                />
+                <label className="fine-print" htmlFor="clinic-postal">Postal code</label>
+                <input
+                  id="clinic-postal"
+                  type="text"
+                  value={postalCode}
+                  onChange={(e) => setPostalCode(e.target.value)}
+                  placeholder="L5N 8A6"
+                  autoComplete="postal-code"
+                />
                 <h3>When you invite a patient</h3>
                 <p className="fine-print">
                   Marking a request Invited, Waitlisted or Declined emails
@@ -382,9 +419,11 @@ export default function PortalPage() {
                   onChange={(e) => setNextSteps(e.target.value)}
                   placeholder="Call us to book a meet-and-greet. Please bring your health card."
                 />
-                <button type="button" className="btn btn-teal" disabled={busy} onClick={saveDetails}>
-                  {busy ? 'Saving…' : 'Save'}
-                </button>
+                <div style={{ marginTop: '1rem', marginBottom: '1.5rem' }}>
+                  <button type="button" className="btn btn-teal" disabled={busy} onClick={saveDetails}>
+                    {busy ? 'Saving…' : 'Save details'}
+                  </button>
+                </div>
                 {detailsSaved && <p className="form-msg ok">Saved.</p>}
 
                 <h3>Patient requests</h3>
