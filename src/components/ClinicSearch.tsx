@@ -88,7 +88,7 @@ export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
     <>
       <div className="search-card" role="search">
         <div>
-          <label htmlFor="clinic-name">Clinic name</label>
+          <label htmlFor="clinic-name">Clinic name (optional)</label>
           <input
             id="clinic-name"
             type="search"
