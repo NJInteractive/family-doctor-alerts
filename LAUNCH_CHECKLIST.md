@@ -105,14 +105,12 @@ is not discoverable before launch.
   excluding Pinnacle Health & Wellness (membership/concierge, Burlington).
   Caveats in the expansion CSVs: 2 Oakville rows missing postal codes,
   3 postal conflicts to re-verify before publishing.
-- [ ] Owner/invite login setup (built Dec 15, 2026, regular login only, no
-  authenticator per Angad): set `OWNER_SECRET` in Vercel Production and
-  redeploy; add `https://family-doctor-alerts.vercel.app/portal/set-password`
-  to Supabase Auth redirect allowlist (.ca version at launch); then test
-  verify, invite/set-password and forgot-password together. Known flaw to
-  fix before that test: verifying a claim whose contact email already has
-  a portal account fails the invite after the clinic is flipped Verified
-  (fix sheet in `~/workspace/proactivity/family-doctor-owner-invite-existing-email/`).
+- [x] Owner/invite login setup done Dec 16, 2026: OWNER_SECRET set in
+  Vercel, existing-email verify fix pushed, both test claims verified by
+  Angad, ABC invite/set-password/login and status toggle worked. Portal
+  address editing, phone under clinic details, next-steps textarea and
+  clinic-name search added Dec 16. Still to confirm: forgot-password
+  reset email end to end.
 
 ### 4. Stripe live mode — launch-time only
 - [ ] Activate the live account (legal name, date of birth, address, bank;

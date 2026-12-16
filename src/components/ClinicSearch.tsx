@@ -22,6 +22,7 @@ import ClinicCard from './ClinicCard';
 export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
   const [postalCode, setPostalCode] = useState('');
   const [nameQuery, setNameQuery] = useState('');
+  const [page, setPage] = useState(1);
   const [language, setLanguage] = useState('any');
   const [maxDistance, setMaxDistance] = useState(50);
   const [statusFilter, setStatusFilter] = useState<'all' | 'accepting' | 'waitlist'>('all');
@@ -83,6 +84,14 @@ export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
       language,
     });
   }, [clinics, searchPoint, statusFilter, maxDistance, language, nameQuery]);
+
+  const PAGE_SIZE = 10;
+  const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount);
+  const pageResults = results.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  useEffect(() => {
+    setPage(1);
+  }, [statusFilter, maxDistance, language, nameQuery, postalCode]);
 
   return (
     <>
@@ -190,10 +199,37 @@ export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
             area starts accepting.
           </p>
         )}
-        {results.map((clinic) => (
+        {pageResults.map((clinic) => (
           <ClinicCard key={clinic.id} clinic={clinic} />
         ))}
       </div>
+
+      {pageCount > 1 && (
+        <div
+          className="filter-row"
+          style={{ justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem' }}
+        >
+          <button
+            type="button"
+            className="chip"
+            disabled={safePage <= 1}
+            onClick={() => setPage(safePage - 1)}
+          >
+            Previous
+          </button>
+          <span className="fine-print">
+            Page {safePage} of {pageCount}
+          </span>
+          <button
+            type="button"
+            className="chip"
+            disabled={safePage >= pageCount}
+            onClick={() => setPage(safePage + 1)}
+          >
+            Next
+          </button>
+        </div>
+      )}
     </>
   );
 }
