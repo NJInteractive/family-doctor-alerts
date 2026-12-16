@@ -99,12 +99,11 @@ is not discoverable before launch.
   publishing (some were verified from directory text after a rate limit),
   and fix the 3 rows missing postal codes so every published clinic has
   coordinates.
-- [ ] Clinic expansion decision (researched Dec 15, 2026, Angad's focus
-  area): 71 new clinics ready to load (Mississauga 18 to 48, Oakville 10
-  to 28, Burlington 7 to 21, Milton 8 to 17; directory 171 to 242), or 70
-  excluding Pinnacle Health & Wellness (membership/concierge, Burlington).
-  Caveats in the expansion CSVs: 2 Oakville rows missing postal codes,
-  3 postal conflicts to re-verify before publishing.
+- [x] Clinic expansion loaded Dec 16, 2026 at Angad's direction: all 71
+  (Mississauga 48, Oakville 28, Burlington 21, Milton 17; directory 242
+  unverified + samples/test). Pinnacle concierge included per his call.
+  Caveats remain: 2 Oakville rows missing postal codes, 3 postal
+  conflicts to re-verify before publishing.
 - [x] Owner/invite login setup done Dec 16, 2026: OWNER_SECRET set in
   Vercel, existing-email verify fix pushed, both test claims verified by
   Angad, ABC invite/set-password/login and status toggle worked. Portal

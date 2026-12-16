@@ -71,7 +71,12 @@ export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
     };
   }, [postalCode]);
 
+  const hasSearch =
+    nameQuery.trim().length > 0 ||
+    /^[A-Z]\d[A-Z]$/.test(postalCode.replace(/\s/g, '').slice(0, 3).toUpperCase());
+
   const results = useMemo(() => {
+    if (!hasSearch) return [];
     const q = nameQuery.trim().toLowerCase();
     const pool = q
       ? clinics.filter((c) => c.name.toLowerCase().includes(q))
@@ -83,7 +88,7 @@ export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
       maxDistanceKm: q ? 100000 : maxDistance,
       language,
     });
-  }, [clinics, searchPoint, statusFilter, maxDistance, language, nameQuery]);
+  }, [clinics, searchPoint, statusFilter, maxDistance, language, nameQuery, hasSearch]);
 
   const PAGE_SIZE = 10;
   const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
@@ -177,11 +182,18 @@ export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
         </button>
       </div>
 
-      <p className="result-count">
-        {results.length} clinic{results.length === 1 ? '' : 's'} within{' '}
-        {maxDistance >= 100000 ? 'any distance' : `${maxDistance} km`} of{' '}
-        {pointLabel}. Distances are approximate, straight-line.
-      </p>
+      {hasSearch ? (
+        <p className="result-count">
+          {results.length} clinic{results.length === 1 ? '' : 's'} within{' '}
+          {maxDistance >= 100000 ? 'any distance' : `${maxDistance} km`} of{' '}
+          {pointLabel}. Distances are approximate, straight-line.
+        </p>
+      ) : (
+        <p className="result-count">
+          Enter your postal code to see clinics near you, or search by clinic
+          name.
+        </p>
+      )}
       {geocodeNote && <p className="sample-note">{geocodeNote}</p>}
 
       {clinics.some((c) => c.isSample) && (
@@ -192,7 +204,7 @@ export default function ClinicSearch({ clinics }: { clinics: Clinic[] }) {
       )}
 
       <div className="clinic-list">
-        {results.length === 0 && (
+        {hasSearch && results.length === 0 && (
           <p>
             No clinics match that search yet. Try a wider distance, or sign up
             for an alert below and we&apos;ll email you when a clinic in your
