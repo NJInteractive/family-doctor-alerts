@@ -393,13 +393,6 @@ export default function PortalPage() {
                   placeholder="L5N 8A6"
                   autoComplete="postal-code"
                 />
-                <h3>When you invite a patient</h3>
-                <p className="fine-print">
-                  Marking a request Invited, Waitlisted or Declined emails
-                  the patient the outcome right away. On an invite, the
-                  email includes your phone number and next steps below,
-                  so the patient contacts your clinic directly.
-                </p>
                 <label className="fine-print" htmlFor="clinic-phone">Clinic phone</label>
                 <input
                   id="clinic-phone"
@@ -409,15 +402,23 @@ export default function PortalPage() {
                   placeholder="416-555-0100"
                   autoComplete="tel"
                 />
+                <h3>When you invite a patient</h3>
+                <p className="fine-print">
+                  Marking a request Invited, Waitlisted or Declined emails
+                  the patient the outcome right away. On an invite, the
+                  email includes your phone number and next steps below,
+                  so the patient contacts your clinic directly.
+                </p>
                 <label className="fine-print" htmlFor="clinic-next-steps">
                   Next steps for invited patients
                 </label>
-                <input
+                <textarea
                   id="clinic-next-steps"
-                  type="text"
                   value={nextSteps}
                   onChange={(e) => setNextSteps(e.target.value)}
                   placeholder="Call us to book a meet-and-greet. Please bring your health card."
+                  rows={4}
+                  style={{ width: '100%', resize: 'vertical' }}
                 />
                 <div style={{ marginTop: '1rem', marginBottom: '1.5rem' }}>
                   <button type="button" className="btn btn-teal" disabled={busy} onClick={saveDetails}>
