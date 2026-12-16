@@ -468,3 +468,43 @@ export async function sendTrialEndingEmail(input: {
     return { sent: false, reason: 'send_failed' };
   }
 }
+
+/** Invite email after a claim is verified: clinic sets its own password. */
+export async function sendClinicInviteEmail(input: {
+  to: string;
+  clinicName: string;
+  inviteUrl: string;
+}): Promise<SendResult> {
+  const transporter = getTransporter();
+  if (!transporter) return { sent: false, reason: 'mailer_not_configured' };
+  const subject = `Your Verified listing is live: set your password | Family Doctor Alerts`;
+  const text = [
+    `Good news, ${input.clinicName} is verified and your Verified listing is live.`,
+    '',
+    'Set your clinic portal password here:',
+    input.inviteUrl,
+    '',
+    'In the portal you can set your status (Accepting, Waitlist, or Paused), review patient requests, and see how many patients reached you through the site.',
+    '',
+    'Family Doctor Alerts',
+  ].join('\n');
+  const html = [
+    `<p>Good news, <strong>${input.clinicName}</strong> is verified and your Verified listing is live.</p>`,
+    `<p><a href="${input.inviteUrl}">Set your clinic portal password</a></p>`,
+    '<p>In the portal you can set your status (Accepting, Waitlist, or Paused), review patient requests, and see how many patients reached you through the site.</p>',
+    '<p>Family Doctor Alerts</p>',
+  ].join('\n');
+  try {
+    await transporter.sendMail({
+      from: process.env.MAIL_FROM,
+      to: input.to,
+      subject,
+      text,
+      html,
+    });
+    return { sent: true };
+  } catch (err) {
+    console.error('[mailer] clinic invite failed', err);
+    return { sent: false, reason: 'send_failed' };
+  }
+}

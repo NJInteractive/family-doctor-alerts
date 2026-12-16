@@ -234,8 +234,8 @@ export default function PortalPage() {
           <div className="portal-card">
             <h2>Sign in</h2>
             <p>
-              Clinic accounts are set up by Family Doctor Alerts. Use the
-              email and password we gave your clinic.
+              Clinic accounts are created after we verify your claim. Use
+              the email from your claim and the password you set.
             </p>
             <form onSubmit={signIn}>
               <label className="fine-print" htmlFor="portal-email">Email</label>
@@ -261,6 +261,9 @@ export default function PortalPage() {
               </button>
             </form>
             {message && <p className="form-msg err">{message}</p>}
+            <p>
+              <a href="/portal/forgot">Forgot password?</a>
+            </p>
           </div>
         ) : (
           <div className="portal-card portal-wide">
