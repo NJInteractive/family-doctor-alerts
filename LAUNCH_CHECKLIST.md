@@ -1,8 +1,7 @@
 # Launch checklist — Family Doctor Alerts
 
-Target: launch at the start of January 2027. Updated Dec 15, 2026, after the
-pitch deck rebuild, unsubscribe hardening, clinic expansion research and
-the owner/invite login build. **Do not charge any clinic or
+Target: launch at the start of January 2027. Updated Dec 16, 2026, after the
+owner/invite login test, clinic expansion load and directory search changes. **Do not charge any clinic or
 present the site as launched until every open item below is checked.**
 Order agreed with Angad: backend first, domain connection last, so the idea
 is not discoverable before launch.
@@ -75,7 +74,9 @@ is not discoverable before launch.
   reviews the drafted /terms page and privacy page before launch.
 - [ ] **Do not charge clinics or launch until the lawyer has reviewed it.**
   The build is not legal clearance. Holiday slowdown makes this the most
-  time-critical item.
+  time-critical item. Dec 16, 2026 Angad questioned whether the brief is
+  really needed; Big Hero advised yes and suggested flat-fee quotes from
+  two or three lawyers. His decision is pending.
 
 ### 2. Zoho mailbox — replaces the temporary Gmail sender
 - [ ] Zoho Mail Lite mailbox on the domain ($12/yr per mailbox, flat
@@ -96,10 +97,10 @@ is not discoverable before launch.
 - [ ] Delete the 8 sample clinics, the test clinic login link, the pending
   Test Claim Clinic claim and test patient requests, and remove sample
   labelling before launch.
-- [ ] Re-verify the 171 unverified rows against their source URLs before
+- [ ] Re-verify all 241 unverified rows against their source URLs before
   publishing (some were verified from directory text after a rate limit),
-  and fix the 3 rows missing postal codes so every published clinic has
-  coordinates.
+  and fix the 5 rows missing postal codes (3 original + 2 Oakville
+  expansion rows) so every published clinic has coordinates.
 - [x] Clinic expansion loaded Dec 16, 2026 at Angad's direction: 70 of 71
   (Mississauga 48, Oakville 28, Burlington 20, Milton 17; directory 241
   unverified + samples/test). Pinnacle concierge removed Dec 16 at his call.
@@ -111,6 +112,15 @@ is not discoverable before launch.
   address editing, phone under clinic details, next-steps textarea and
   clinic-name search added Dec 16. Still to confirm: forgot-password
   reset email end to end.
+- [x] Directory browsing Dec 16, 2026: "Clinic name (optional)" search
+  (ignores distance limit), 10 clinics per page with Previous/Next
+  scrolling to the top of the list, home page starts with no listings
+  until a postal code or clinic name is entered.
+- [ ] Homepage copy: headline settled Dec 16, 2026 as "Find a family
+  doctor near you, free". Sub-line still ends "the moment one in your
+  area starts", which Angad flagged as sounding weird; three
+  replacements offered Dec 16, deploy only the one he picks (show copy
+  samples before deploying headline changes).
 
 ### 4. Stripe live mode — launch-time only
 - [ ] Activate the live account (legal name, date of birth, address, bank;
