@@ -12,7 +12,7 @@ export default function Header() {
           </span>
           <span>
             Family Doctor Alerts
-            <small>ONTARIO · PROTOTYPE</small>
+            <small>ONTARIO</small>
           </span>
         </Link>
         <nav className="site-nav" aria-label="Main navigation">

@@ -94,9 +94,11 @@ is not discoverable before launch.
   strong first Verified candidate).
 - [ ] Create portal logins and set contact_email, phone and next_steps for
   every real Verified clinic; walk them through setting their status.
-- [ ] Delete the 8 sample clinics, the test clinic login link, the pending
-  Test Claim Clinic claim and test patient requests, and remove sample
-  labelling before launch.
+- [x] Sample/test cleanup Dec 16, 2026: ABC and Test Claim Clinic deleted
+  with claims/subscriptions/portal links; 8 sample clinics deleted with
+  test requests/alerts/subscription; PROTOTYPE removed from header;
+  reject now emails the clinic. Test auth users may remain in Supabase
+  Auth (harmless, no clinic link).
 - [ ] Re-verify all 241 unverified rows against their source URLs before
   publishing (some were verified from directory text after a rate limit),
   and fix the 5 rows missing postal codes (3 original + 2 Oakville
