@@ -18,7 +18,7 @@ is not discoverable before launch.
   approximate; downtown Toronto default labelled as such.
 - [x] 171 unverified GTA clinics loaded for testing from public sources, no
   status claimed, never in alerts or patient requests, claim/correct/remove
-  path on each listing. Plus 8 sample clinics (to be deleted, see below).
+  path on each listing. The 8 sample clinics were deleted Dec 16, 2026.
 - [x] Email alerts verified end to end: confirmation names the clinic, flip
   to Accepting sends exactly one alert, re-saving Accepting sends no
   duplicate. Temporary sender is Angad's existing Gmail via an app password
@@ -105,7 +105,7 @@ is not discoverable before launch.
   expansion rows) so every published clinic has coordinates.
 - [x] Clinic expansion loaded Dec 16, 2026 at Angad's direction: 70 of 71
   (Mississauga 48, Oakville 28, Burlington 20, Milton 17; directory 241
-  unverified + samples/test). Pinnacle concierge removed Dec 16 at his call.
+  unverified; samples/test deleted later Dec 16). Pinnacle concierge removed Dec 16 at his call.
   Caveats remain: 2 Oakville rows missing postal codes, 3 postal
   conflicts to re-verify before publishing.
 - [x] Owner/invite login setup done Dec 16, 2026: OWNER_SECRET set in
@@ -118,11 +118,12 @@ is not discoverable before launch.
   (ignores distance limit), 10 clinics per page with Previous/Next
   scrolling to the top of the list, home page starts with no listings
   until a postal code or clinic name is entered.
-- [ ] Homepage copy: headline settled Dec 16, 2026 as "Find a family
-  doctor near you, free". Sub-line still ends "the moment one in your
-  area starts", which Angad flagged as sounding weird; three
-  replacements offered Dec 16, deploy only the one he picks (show copy
-  samples before deploying headline changes).
+- [x] Homepage copy settled late Dec 16, 2026: headline "Find a family
+  doctor near you" (Angad reversed the ", free" headline), sub-line
+  "See which clinics are accepting new patients, or get an email when
+  one near you opens up.", and "free" in the section heading "How
+  requests work (free for patients)". Show copy samples before
+  deploying headline changes.
 
 ### 4. Stripe live mode — launch-time only
 - [ ] Activate the live account (legal name, date of birth, address, bank;
