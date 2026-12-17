@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 
-// One-time test clinic cleanup (Dec 16, 2026). Remove after use.
-const TOKEN = 'd6056cad43c4ed22bb718eaaf33531bf';
+// One-time sample cleanup (Dec 16, 2026). Remove after use.
+const TOKEN = '387594136b568637b13e43a309683c5f';
 export async function POST(req: Request) {
   if (req.headers.get('x-import-token') !== TOKEN) return NextResponse.json({ ok: false }, { status: 403 });
   const admin = getSupabaseAdmin();
   if (!admin) return NextResponse.json({ ok: false }, { status: 503 });
-  const { data: targets } = await admin.from('clinics').select('id,name').in('name', ['ABC', 'Test Claim Clinic']);
+  const { data: targets } = await admin.from('clinics').select('id,name').eq('is_sample', true);
   const ids = (targets ?? []).map((c) => c.id);
   const result: Record<string, unknown> = { clinics: targets };
   for (const table of ['patient_requests', 'alert_subscriptions', 'alert_queue', 'clinic_admins', 'subscriptions', 'clinic_claims']) {

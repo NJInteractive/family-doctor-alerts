@@ -545,3 +545,35 @@ export async function sendClinicVerifiedExistingEmail(input: {
     return { sent: false, reason: 'send_failed' };
   }
 }
+
+/** Claim rejected note: honest closure, refund handled via Stripe. */
+export async function sendClaimRejectedEmail(input: {
+  to: string;
+  clinicName: string;
+}): Promise<SendResult> {
+  const transporter = getTransporter();
+  if (!transporter) return { sent: false, reason: 'mailer_not_configured' };
+  const subject = `About your clinic claim | Family Doctor Alerts`;
+  const text = [
+    `Thanks for claiming ${input.clinicName} on Family Doctor Alerts.`,
+    '',
+    'We could not verify this claim, so the Verified listing will not go live. If you started a subscription, it will be cancelled and any payment refunded.',
+    '',
+    'If you believe this is a mistake, reply to this email and we will take another look.',
+    '',
+    'Family Doctor Alerts',
+  ].join('\n');
+  const html = [
+    `<p>Thanks for claiming <strong>${input.clinicName}</strong> on Family Doctor Alerts.</p>`,
+    '<p>We could not verify this claim, so the Verified listing will not go live. If you started a subscription, it will be cancelled and any payment refunded.</p>',
+    '<p>If you believe this is a mistake, reply to this email and we will take another look.</p>',
+    '<p>Family Doctor Alerts</p>',
+  ].join('\n');
+  try {
+    await transporter.sendMail({ from: process.env.MAIL_FROM, to: input.to, subject, text, html });
+    return { sent: true };
+  } catch (err) {
+    console.error('[mailer] claim rejected failed', err);
+    return { sent: false, reason: 'send_failed' };
+  }
+}

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
-import { sendClinicInviteEmail, sendClinicVerifiedExistingEmail } from '@/lib/mailer';
+import { sendClaimRejectedEmail, sendClinicInviteEmail, sendClinicVerifiedExistingEmail } from '@/lib/mailer';
 
 /**
  * Owner-only claim verification.
@@ -57,11 +57,19 @@ export async function POST(req: Request) {
   }
 
   if (action === 'reject') {
-    await admin
+    const { error: rejectErr } = await admin
       .from('clinic_claims')
       .update({ status: 'rejected', updated_at: new Date().toISOString() })
       .eq('id', claimId);
-    return NextResponse.json({ ok: true, rejected: true });
+    if (rejectErr) {
+      console.error('[owner] claim reject failed', rejectErr);
+      return NextResponse.json({ ok: false, error: 'reject_failed' }, { status: 500 });
+    }
+    const emailResult = await sendClaimRejectedEmail({
+      to: claim.contact_email,
+      clinicName: claim.clinic_name,
+    });
+    return NextResponse.json({ ok: true, rejected: true, emailSent: emailResult.sent });
   }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
