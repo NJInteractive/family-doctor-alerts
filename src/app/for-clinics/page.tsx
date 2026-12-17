@@ -66,9 +66,10 @@ export default async function ForClinicsPage({
               $159<small> /month</small>
             </p>
             <p>
-              Early-adopter rate, locked for early clinics. Later, new clinics
-              join at $199/month. Per location. Flat monthly fee, never
-              per patient.
+              Your rate is locked when you join and never goes up while you
+              stay subscribed. Early clinics join at $159/month; later, new
+              clinics join at $199/month. Per location. Flat monthly fee,
+              never per patient.
             </p>
             <ul>
               <li>

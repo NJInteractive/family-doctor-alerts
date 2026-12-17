@@ -28,6 +28,9 @@ is not discoverable before launch.
   doctor gender preference; express consent; no health info, no free text),
   clinic portal inbox and monthly numbers, outcome emails on
   Invited/Waitlisted/Declined, monthly numbers email on the 1st.
+- Pricing principle (Angad, Dec 17, 2026): a clinic's rate is locked at
+  signup and never raised for that clinic, ever. Trust is the biggest
+  factor; future price rises apply to new clinics only.
 - [x] Stripe test mode complete: Verified $159/mo early, $199/mo later,
   60-day free trial, card collected up front, webhook records the trialing
   subscription. Checkout success and cancelled banners, plus a dedicated
@@ -159,9 +162,14 @@ is not discoverable before launch.
 
 ## After launch
 
-- Marketing at launch only: Facebook community groups and forums (not
-  Marketplace), admin permission first, no blasting. Launch post drafted;
-  read it back before reuse.
+- Marketing at launch only (plan agreed Dec 16, 2026): week 1 Facebook
+  community groups + Nextdoor (admin permission first, no blasting, not
+  Marketplace; launch post drafted, read back before reuse); Reddit city
+  subs answering as questions appear; parent/newcomer groups; week 2
+  settlement agencies + library/community flyers with QR; city landing
+  pages for Google search as first post-launch build; local news pitch;
+  verified clinics share with waitlists/walk-ins. Skip paid ads until
+  revenue, TikTok/Instagram until there is a face, classifieds.
 - Track signups per clinic, alerts sent, unsubscribes, request outcomes
   and clinic status freshness; a clinic that never updates its status
   goes stale.

@@ -64,8 +64,11 @@ export default function TermsPage() {
               The pilot starts with a 60-day free trial. A card is collected
               at checkout and nothing is charged during the trial. When the
               trial ends, the monthly fee bills automatically to that card
-              until cancelled. The rate shown at checkout is the rate that
-              applies. We email the clinic about a week before the trial
+              until cancelled. The monthly rate shown at checkout is locked for
+              that clinic location for as long as its subscription continues
+              without interruption. We will not raise that clinic's rate. If
+              the clinic cancels and later rejoins, the rate then offered to
+              new clinics applies. We email the clinic about a week before the trial
               ends to confirm it is happy, before any charge.
             </li>
             <li>
