@@ -21,7 +21,7 @@ export default async function HomePage() {
       <section className="hero">
         <div className="container">
           <div className="hero-panel">
-            <h1>Find a family doctor near you, free</h1>
+            <h1>Find a family doctor near you</h1>
             <p className="lede">
               See which clinics are accepting new patients, or get an email
               when one near you opens up.
@@ -45,7 +45,7 @@ export default async function HomePage() {
             <AlertSignup clinics={clinics} />
           </div>
 
-          <h2>How requests work</h2>
+          <h2>How requests work (free for patients)</h2>
           <div className="steps">
             <div className="step">
               <div className="step-num">1</div>
