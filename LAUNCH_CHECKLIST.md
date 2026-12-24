@@ -34,8 +34,7 @@ is not discoverable before launch.
   Stripe test prices created fresh Dec 24 (early $99
   price_1UqEruP4N9Y46XytKTRsynDH, later $159
   price_1UqEuPP4N9Y46Xytzb2HBIop) and swapped into Vercel Production by
-  Angad Dec 24. Pitch deck/script still show $159/$199, regenerate
-  before pitching.
+  Angad Dec 24. Pitch deck/script updated to $99/$159 Dec 24.
 - Pricing principle (Angad, Dec 17, 2026): a clinic's rate is locked at
   signup and never raised for that clinic, ever. Trust is the biggest
   factor; future price rises apply to new clinics only.
@@ -139,7 +138,7 @@ is not discoverable before launch.
 ### 4. Stripe live mode — launch-time only
 - [ ] Activate the live account (legal name, date of birth, address, bank;
   sole proprietor, no dedicated business name yet).
-- [ ] Copy product, $159/$199 prices and webhook to live mode, swap the
+- [ ] Copy product, $99/$159 prices and webhook to live mode, swap the
   keys in Vercel, set the public business name/descriptor, update the
   website URL to familydoctoralerts.ca.
 - [ ] One live-mode smoke check that checkout and webhook still agree,
@@ -150,7 +149,7 @@ is not discoverable before launch.
   booking link) in the pitch document and pitch script.
 - [x] Presentation regenerated Dec 15, 2026 (see Built and verified).
 - [ ] Pitch-script PDF still shows the old numbers; regenerate with
-  $159/$199, the 60-day trial and the claim flow, on Angad's word.
+  $99/$159, the 60-day trial and the claim flow, on Angad's word.
 
 ### 6. Domain and hosting — last, at launch
 - [x] familydoctoralerts.ca bought on Porkbun; connection deliberately
