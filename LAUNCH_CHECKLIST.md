@@ -28,6 +28,13 @@ is not discoverable before launch.
   doctor gender preference; express consent; no health info, no free text),
   clinic portal inbox and monthly numbers, outcome emails on
   Invited/Waitlisted/Declined, monthly numbers email on the 1st.
+- Pricing changed Dec 23, 2026 (Angad, voice): back to $99/mo early,
+  $159/mo later, to get the first clinics in; raise later if needed.
+  Site copy, terms-facing pages and both lawyer briefs updated Dec 23.
+  ACTION: Stripe test prices still point at $159/$199 price IDs; create
+  $99 and $159 test prices and swap STRIPE_PRICE_VERIFIED_EARLY/LATER
+  in Vercel before any claim test. Pitch deck/script still show
+  $159/$199, regenerate before pitching.
 - Pricing principle (Angad, Dec 17, 2026): a clinic's rate is locked at
   signup and never raised for that clinic, ever. Trust is the biggest
   factor; future price rises apply to new clinics only.

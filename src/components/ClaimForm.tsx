@@ -174,7 +174,7 @@ export default function ClaimForm({
             clinic terms
           </a>
           . I understand the Verified pilot is free for 2 months, then
-          $159/month billed automatically until cancelled, and that my claim
+          $99/month billed automatically until cancelled, and that my claim
           is verified before the Verified badge and clinic login go live.
         </span>
       </label>

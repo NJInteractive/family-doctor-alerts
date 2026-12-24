@@ -63,12 +63,12 @@ export default async function ForClinicsPage({
           <div className="plan featured">
             <h3>Verified</h3>
             <p className="price">
-              $159<small> /month</small>
+              $99<small> /month</small>
             </p>
             <p>
               Your rate is locked when you join and never goes up while you
-              stay subscribed. Early clinics join at $159/month; later, new
-              clinics join at $199/month. Per location. Flat monthly fee,
+              stay subscribed. Early clinics join at $99/month; later, new
+              clinics join at $159/month. Per location. Flat monthly fee,
               never per patient.
             </p>
             <ul>
@@ -90,7 +90,7 @@ export default async function ForClinicsPage({
           <p>
             Start with 2 months free Verified. Keep your status current
             (weekly is enough) and patients will find you. After the pilot,
-            billing starts at the early-adopter rate of $159/month, per
+            billing starts at the early-adopter rate of $99/month, per
             location. Cancel anytime. There is no per-patient fee, ever.
           </p>
           <p>

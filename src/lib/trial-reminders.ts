@@ -41,7 +41,7 @@ export async function sendTrialReminders(): Promise<{ sent: number }> {
       to: clinic.contact_email,
       clinicName: clinic.name,
       trialEndDate,
-      monthlyFee: sub.rate === 'later' ? '$199' : '$159',
+      monthlyFee: sub.rate === 'later' ? '$159' : '$99',
     });
     if (result.sent) {
       sent += 1;

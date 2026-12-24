@@ -34,7 +34,7 @@ export default async function ClaimPage({
             Verified clinics control their accepting status, appear first in
             search, send alerts to patients waiting nearby, and receive
             patient enrolment requests directly. The pilot is free for
-            2 months, then $159/month per location. No per-patient fee, ever,
+            2 months, then $99/month per location. No per-patient fee, ever,
             and you can cancel anytime.
           </p>
           <p>
