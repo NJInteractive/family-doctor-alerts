@@ -31,10 +31,11 @@ is not discoverable before launch.
 - Pricing changed Dec 23, 2026 (Angad, voice): back to $99/mo early,
   $159/mo later, to get the first clinics in; raise later if needed.
   Site copy, terms-facing pages and both lawyer briefs updated Dec 23.
-  ACTION: Stripe test prices still point at $159/$199 price IDs; create
-  $99 and $159 test prices and swap STRIPE_PRICE_VERIFIED_EARLY/LATER
-  in Vercel before any claim test. Pitch deck/script still show
-  $159/$199, regenerate before pitching.
+  Stripe test prices created fresh Dec 24 (early $99
+  price_1UqEruP4N9Y46XytKTRsynDH, later $159
+  price_1UqEuPP4N9Y46Xytzb2HBIop) and swapped into Vercel Production by
+  Angad Dec 24. Pitch deck/script still show $159/$199, regenerate
+  before pitching.
 - Pricing principle (Angad, Dec 17, 2026): a clinic's rate is locked at
   signup and never raised for that clinic, ever. Trust is the biggest
   factor; future price rises apply to new clinics only.
